@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+body{background:#030914;color:#00d9ff;font-family:Arial;text-align:center;padding:25px 10px}
+h1{font-size:42px;letter-spacing:7px}
+.status{color:#00ff9d}
+.circle{width:180px;height:180px;border:3px solid #00d9ff;border-radius:50%;margin:40px auto;display:grid;place-items:center;font-size:65px;box-shadow:0 0 30px #00d9ff}
+input{padding:15px;width:85%;max-width:350px;background:#071626;color:white;border:1px solid #00d9ff;border-radius:20px}
+button{padding:14px 25px;margin:12px;background:#00334d;color:#00eaff;border:1px solid #00d9ff;border-radius:20px}
+#answer{color:white;margin-top:25px}
+</style>
+</head>
+<body>
+<h1>JARVIS</h1>
+<p class="status">● SYSTEM ONLINE</p>
+<div class="circle">🤖</div>
+<h3>WELCOME, SIR</h3>
+<p id="clock"></p>
+<input id="command" placeholder="Type your command">
+<br>
+<button onclick="send()">SEND COMMAND</button>
+<p id="answer">Waiting for command...</p>
+
+<script>
+function updateClock(){
+ document.getElementById("clock").innerText=new Date().toLocaleString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+async function send(){
+ let c=document.getElementById("command").value;
+ if(!c.trim())return;
+ document.getElementById("answer").innerText="Thinking...";
+ try{
+  let r=await fetch("http://127.0.0.1:8001/command",{
+   method:"POST",
+   headers:{"Content-Type":"text/plain"},
+   body:JSON.stringify({command:c})
+  });
+  let d=await r.json();
+  document.getElementById("answer").innerText=d.reply;
+ }catch(e){
+  document.getElementById("answer").innerText="Connection Error!";
+ }
+}
+</script>
+</body>
+</html>
+
