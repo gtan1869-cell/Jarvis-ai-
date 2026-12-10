@@ -1,4 +1,3 @@
-
 from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 from jarvis import ask_jarvis
@@ -15,13 +14,11 @@ def home():
 def command():
     data = request.get_json(silent=True) or {}
     text = data.get("command", "")
-
     response = ask_jarvis(text)
-
-    return jsonify({
-        "response": response
-    })
+    return jsonify({"response": response})
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 8001)))
-
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 8001))
+    )
