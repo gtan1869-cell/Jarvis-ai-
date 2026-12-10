@@ -1,125 +1,227 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JARVIS AI</title>
+
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
-  margin:0;
-  background:#101820;
-  color:white;
-  font-family:Arial;
-  text-align:center;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #07111f;
+    color: #00eaff;
+    text-align: center;
 }
-header {
-  background:#172b3a;
-  padding:22px;
-  font-size:25px;
-  color:#39c5ff;
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 25px 18px;
 }
-.page { padding:25px; }
-.circle {
-  width:125px;
-  height:125px;
-  border:4px solid #28baff;
-  border-radius:50%;
-  margin:35px auto;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:35px;
-  box-shadow:0 0 20px #168bff;
+
+h1 {
+    font-size: 38px;
+    letter-spacing: 5px;
+    text-shadow: 0 0 15px #00eaff;
 }
-button {
-  background:#168bff;
-  color:white;
-  border:0;
-  padding:14px 22px;
-  margin:10px;
-  border-radius:10px;
-  font-size:16px;
+
+.card {
+    background: #101f32;
+    border: 1px solid #00eaff;
+    border-radius: 15px;
+    padding: 22px;
+    margin-top: 25px;
+    box-shadow: 0 0 15px #003b55;
 }
+
 input {
-  padding:14px;
-  width:85%;
-  border-radius:8px;
-  border:0;
-  margin:12px 0;
+    width: 100%;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #00eaff;
+    background: #07111f;
+    color: white;
+    font-size: 16px;
+    margin: 12px 0;
 }
-#inside { display:none; }
-#answer { margin:20px; }
+
+button {
+    background: #00cce8;
+    color: #00131b;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 22px;
+    margin: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #7af2ff;
+}
+
+#answer {
+    color: white;
+    background: #07111f;
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 55px;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+
+#inside {
+    display: none;
+}
+
+.status {
+    color: #7af2ff;
+    font-size: 13px;
+}
 </style>
 </head>
+
 <body>
 
-<header>JARVIS AI</header>
+<div class="container">
 
-<div id="home" class="page">
-  <h2>Welcome Imran</h2>
-  <p>Personal AI Assistant</p>
+    <div id="home">
+        <h1>J.A.R.V.I.S</h1>
+        <p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
 
-  <div class="circle">J</div>
+        <div class="card">
+            <h2>Welcome Sir</h2>
+            <p>Your Personal AI Assistant</p>
+            <button onclick="openPage()">START JARVIS</button>
+        </div>
+    </div>
 
-  <p>● SYSTEM ONLINE</p>
+    <div id="inside">
+        <h1>J.A.R.V.I.S</h1>
+        <p class="status">● SYSTEM READY</p>
 
-  <input id="command" placeholder="Type your command">
+        <div class="card">
+            <h2>Talk to JARVIS</h2>
 
-  <br>
-  <button onclick="send()">SEND COMMAND</button>
-  <button onclick="playVoice()">VOICE MP3</button>
-  <button onclick="openPage()">OPEN JARVIS</button>
+            <input
+                type="text"
+                id="command"
+                placeholder="Sir, type your command..."
+                onkeydown="if(event.key==='Enter') send()"
+            >
 
-  <p id="answer">Waiting for command...</p>
-</div>
+            <button onclick="send()">SEND</button>
+            <button onclick="startVoice()">🎤 VOICE</button>
+            <button onclick="playVoice()">🔊 VOICE</button>
 
-<div id="inside" class="page">
-  <h2>JARVIS Control Panel</h2>
-  <p>Welcome to your assistant</p>
+            <div id="answer">
+                Namaste sir! JARVIS aapki seva mein hazir hai.
+            </div>
 
-  <button onclick="document.getElementById('command').value='Hello';send()">Hello</button>
-  <button onclick="playVoice()">Play Voice</button>
+            <br>
+            <button onclick="goHome()">HOME</button>
+        </div>
+    </div>
 
-  <br>
-  <button onclick="goHome()">HOME</button>
 </div>
 
 <script>
+
+// IMPORTANT:
+// Online hosting ke liye yahan apne deployed
+// backend ka HTTPS URL lagana hoga.
+// Local testing ke liye 127.0.0.1 use ho sakta hai.
+
+const API_URL = "http://127.0.0.1:8001/command";
+
 function openPage() {
-  document.getElementById("home").style.display="none";
-  document.getElementById("inside").style.display="block";
+    document.getElementById("home").style.display = "none";
+    document.getElementById("inside").style.display = "block";
 }
 
 function goHome() {
-  document.getElementById("inside").style.display="none";
-  document.getElementById("home").style.display="block";
+    document.getElementById("inside").style.display = "none";
+    document.getElementById("home").style.display = "block";
 }
 
 function playVoice() {
-  let audio = new Audio("voice.mp3");
-  audio.play();
+    let audio = new Audio("voice.mp3");
+    audio.play().catch(() => {
+        document.getElementById("answer").innerText =
+            "Voice file play nahi ho paayi.";
+    });
 }
 
 async function send() {
-  let c=document.getElementById("command").value;
-  if(!c.trim()) return;
+    let input = document.getElementById("command");
+    let answer = document.getElementById("answer");
+    let command = input.value.trim();
 
-  document.getElementById("answer").innerText="Thinking...";
+    if (!command) return;
 
-  try {
-    let r=await fetch("http://127.0.0.1:8001/command",{
-      method:"POST",
-      headers:{"Content-Type":"text/plain"},
-      body:JSON.stringify({command:c})
-    });
+    answer.innerText = "JARVIS is thinking...";
 
-    let d=await r.json();
-    document.getElementById("answer").innerText=d.reply;
-  } catch(e) {
-    document.getElementById("answer").innerText="Connection Error!";
-  }
+    try {
+        let response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                command: command
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        let data = await response.json();
+
+        answer.innerText = data.response || "No response received.";
+
+    } catch (error) {
+        answer.innerText =
+            "Connection Error! Backend server check karein.";
+    }
 }
+
+function startVoice() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        document.getElementById("answer").innerText =
+            "Voice recognition is not supported in this browser.";
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "hi-IN";
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        let text = event.results[0][0].transcript;
+        document.getElementById("command").value = text;
+        send();
+    };
+
+    recognition.onerror = function() {
+        document.getElementById("answer").innerText =
+            "Voice recognition error.";
+    };
+}
+
 </script>
+
 </body>
 </html>
 
