@@ -87,11 +87,45 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <section id="adminPanel" class="card">
   <h2>JARVIS ADMIN PANEL</h2>
   <p class="status">● ADMIN ACCESS GRANTED</p>
-  <p class="panel-text">Welcome, Sir. Admin account verified.</p>
   <p class="account" id="adminEmail"></p>
-  <p class="panel-text">Role: ADMIN</p>
-  <p class="panel-text">Yahan se aage user management, plans aur website controls add karenge.</p>
-  <button class="secondary" onclick="backDashboard()">BACK TO DASHBOARD</button>
+
+  <div class="button-row">
+   <button onclick="loadAdminUsers()">REFRESH USERS</button>
+   <button class="secondary" onclick="backDashboard()">DASHBOARD</button>
+  </div>
+
+  <p id="adminStatus" class="status">Loading dashboard...</p>
+
+  <div class="button-row">
+   <div class="card">
+    <h3 id="totalUsers">0</h3>
+    <p class="panel-text">TOTAL USERS</p>
+   </div>
+   <div class="card">
+    <h3 id="freeUsers">0</h3>
+    <p class="panel-text">FREE USERS</p>
+   </div>
+   <div class="card">
+    <h3 id="adminUsers">0</h3>
+    <p class="panel-text">ADMIN USERS</p>
+   </div>
+  </div>
+
+  <h3>REGISTERED USERS</h3>
+  <div style="overflow-x:auto">
+   <table style="width:100%;border-collapse:collapse;color:white;text-align:left;font-size:13px">
+    <thead>
+     <tr style="border-bottom:1px solid #00eaff">
+      <th style="padding:9px">EMAIL</th>
+      <th style="padding:9px">ROLE</th>
+      <th style="padding:9px">JOINED</th>
+     </tr>
+    </thead>
+    <tbody id="usersTable">
+     <tr><td colspan="3" style="padding:12px">Loading...</td></tr>
+    </tbody>
+   </table>
+  </div>
  </section>
 
  <!-- JARVIS CHAT -->
@@ -231,13 +265,84 @@ function openPage(){
  $("command").focus();
 }
 
-function showAdmin(){
+async function showAdmin(){
  if(!currentUser || currentRole !== "admin" ||
     currentUser.email.toLowerCase() !== ADMIN_EMAIL){
   alert("Admin access denied.");
   return;
  }
  showOnly("adminPanel");
+ $("adminEmail").innerText = currentUser.email;
+ await loadAdminUsers();
+}
+
+async function loadAdminUsers(){
+ if(!currentUser || currentRole !== "admin" ||
+    currentUser.email.toLowerCase() !== ADMIN_EMAIL){
+  $("adminStatus").innerText = "Admin access denied.";
+  return;
+ }
+
+ $("adminStatus").innerText = "Loading users...";
+ $("usersTable").innerHTML =
+  '<tr><td colspan="3" style="padding:12px">Loading...</td></tr>';
+
+ try{
+  const {data,error} = await supabaseClient.rpc("admin_list_users");
+
+  if(error) throw error;
+
+  const users = data || [];
+  const total = users.length;
+  const free = users.filter(u => (u.role || "free") === "free").length;
+  const admins = users.filter(u => u.role === "admin").length;
+
+  $("totalUsers").innerText = total;
+  $("freeUsers").innerText = free;
+  $("adminUsers").innerText = admins;
+
+  const table = $("usersTable");
+  table.innerHTML = "";
+
+  if(total === 0){
+   const row = document.createElement("tr");
+   const cell = document.createElement("td");
+   cell.colSpan = 3;
+   cell.style.padding = "12px";
+   cell.innerText = "No registered users found.";
+   row.appendChild(cell);
+   table.appendChild(row);
+  }
+
+  users.forEach(user => {
+   const row = document.createElement("tr");
+   row.style.borderBottom = "1px solid #183a55";
+
+   const email = document.createElement("td");
+   email.style.padding = "10px";
+   email.style.overflowWrap = "anywhere";
+   email.innerText = user.email || "No email";
+
+   const role = document.createElement("td");
+   role.style.padding = "10px";
+   role.innerText = (user.role || "free").toUpperCase();
+
+   const joined = document.createElement("td");
+   joined.style.padding = "10px";
+   joined.innerText = user.created_at
+    ? new Date(user.created_at).toLocaleDateString("en-IN")
+    : "-";
+
+   row.append(email, role, joined);
+   table.appendChild(row);
+  });
+
+  $("adminStatus").innerText = "Dashboard updated successfully.";
+ }catch(error){
+  $("adminStatus").innerText = "Error: " + error.message;
+  $("usersTable").innerHTML =
+   '<tr><td colspan="3" style="padding:12px">Could not load users.</td></tr>';
+ }
 }
 
 function backDashboard(){
