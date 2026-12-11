@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
 <title>JARVIS AI</title>
 
 <style>
@@ -13,83 +13,175 @@
 
 body {
     margin: 0;
+    min-height: 100vh;
     font-family: Arial, sans-serif;
-    background: #07111f;
+    background: radial-gradient(circle at top, #12314b, #07111f 65%);
     color: #00eaff;
     text-align: center;
 }
 
 .container {
-    max-width: 600px;
+    width: 100%;
+    max-width: 700px;
     margin: auto;
-    padding: 25px 18px;
+    padding: 20px 15px 40px;
 }
 
 h1 {
-    font-size: 38px;
+    font-size: clamp(30px, 8vw, 45px);
     letter-spacing: 5px;
-    text-shadow: 0 0 15px #00eaff;
+    text-shadow: 0 0 18px #00eaff;
 }
 
 .card {
-    background: #101f32;
+    background: rgba(16, 31, 50, 0.95);
     border: 1px solid #00eaff;
-    border-radius: 15px;
+    border-radius: 18px;
     padding: 22px;
     margin-top: 25px;
-    box-shadow: 0 0 15px #003b55;
+    box-shadow: 0 0 22px #003b55;
+}
+
+.status {
+    color: #7af2ff;
+    font-size: 13px;
+    letter-spacing: 2px;
 }
 
 input {
     width: 100%;
-    padding: 15px;
-    border-radius: 8px;
+    padding: 16px;
+    border-radius: 10px;
     border: 1px solid #00eaff;
     background: #07111f;
     color: white;
     font-size: 16px;
-    margin: 12px 0;
+    margin: 15px 0;
+    outline: none;
+}
+
+input:focus {
+    box-shadow: 0 0 12px #00eaff;
 }
 
 button {
     background: #00cce8;
     color: #00131b;
     border: none;
-    border-radius: 8px;
-    padding: 13px 22px;
+    border-radius: 9px;
+    padding: 13px 18px;
     margin: 6px;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
+    transition: 0.2s;
 }
 
 button:hover {
     background: #7af2ff;
+    transform: translateY(-2px);
 }
 
-#answer {
-    color: white;
-    background: #07111f;
-    border-radius: 8px;
-    padding: 16px;
-    min-height: 55px;
-    margin-top: 20px;
-    overflow-wrap: anywhere;
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.secondary {
+    background: #183a55;
+    color: #7af2ff;
+    border: 1px solid #00eaff;
 }
 
 #inside {
     display: none;
 }
 
-.status {
+#answer {
+    color: white;
+    background: #07111f;
+    border: 1px solid #183a55;
+    border-radius: 10px;
+    padding: 17px;
+    min-height: 65px;
+    max-height: 55vh;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    text-align: left;
+    line-height: 1.65;
+    margin-top: 20px;
+    scrollbar-width: thin;
+}
+
+#history {
+    text-align: left;
+    margin-top: 18px;
+}
+
+.message {
+    padding: 12px;
+    margin: 9px 0;
+    border-radius: 9px;
+    background: #10263c;
+    color: white;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.user-message {
+    border-left: 3px solid #00eaff;
+}
+
+.jarvis-message {
+    border-left: 3px solid #48d597;
+}
+
+#loader {
+    display: none;
+    padding: 15px;
+    color: #7af2ff;
+}
+
+.dot {
+    display: inline-block;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+
+#toast {
     color: #7af2ff;
     font-size: 13px;
+    min-height: 20px;
+    margin-top: 10px;
+}
+
+.button-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.footer {
+    color: #64859b;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+@media(max-width: 420px) {
+    .card { padding: 15px; }
+    button { padding: 12px 13px; }
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
     <div id="home">
@@ -99,13 +191,14 @@ button:hover {
         <div class="card">
             <h2>Welcome Sir</h2>
             <p>Your Personal AI Assistant</p>
+            <p class="status">● SYSTEM READY</p>
             <button onclick="openPage()">START JARVIS</button>
         </div>
     </div>
 
     <div id="inside">
         <h1>J.A.R.V.I.S</h1>
-        <p class="status">● SYSTEM READY</p>
+        <p class="status" id="status">● SYSTEM ONLINE</p>
 
         <div class="card">
             <h2>Talk to JARVIS</h2>
@@ -114,82 +207,134 @@ button:hover {
                 type="text"
                 id="command"
                 placeholder="Sir, type your command..."
-                onkeydown="if(event.key==='Enter') send()"
+                autocomplete="off"
             >
 
-            <button onclick="send()">SEND</button>
-            <button onclick="startVoice()">🎤 VOICE</button>
-            <button onclick="playVoice()">🔊 VOICE</button>
+            <div class="button-row">
+                <button id="sendBtn" onclick="send()">SEND</button>
+                <button id="micBtn" onclick="startVoice()">🎤 VOICE</button>
+                <button class="secondary" onclick="speakAnswer()">🔊 SPEAK</button>
+            </div>
+
+            <div id="loader">
+                JARVIS is thinking<span class="dot">...</span>
+            </div>
 
             <div id="answer">
                 Namaste sir! JARVIS aapki seva mein hazir hai.
             </div>
 
-            <br>
-            <button onclick="goHome()">HOME</button>
+            <div id="toast"></div>
+
+            <div class="button-row">
+                <button class="secondary" onclick="newChat()">NEW CHAT</button>
+                <button class="secondary" onclick="stopVoice()">STOP VOICE</button>
+                <button class="secondary" onclick="goHome()">HOME</button>
+            </div>
+
+            <div id="history"></div>
         </div>
     </div>
 
+    <div class="footer">JARVIS AI • Personal Assistant</div>
 </div>
 
 <script>
-
-// IMPORTANT:
-// Online hosting ke liye yahan apne deployed
-// backend ka HTTPS URL lagana hoga.
-// Local testing ke liye 127.0.0.1 use ho sakta hai.
-
 const API_URL = "https://jarvis-ai-backbend.onrender.com/command";
 
+let busy = false;
+let recognition = null;
+let lastAnswer = "";
+
+const $ = id => document.getElementById(id);
+
 function openPage() {
-    document.getElementById("home").style.display = "none";
-    document.getElementById("inside").style.display = "block";
+    $("home").style.display = "none";
+    $("inside").style.display = "block";
+    $("status").innerText = "● SYSTEM ONLINE";
+    $("command").focus();
 }
 
 function goHome() {
-    document.getElementById("inside").style.display = "none";
-    document.getElementById("home").style.display = "block";
+    stopVoice();
+    $("inside").style.display = "none";
+    $("home").style.display = "block";
 }
 
-function playVoice() {
-    let audio = new Audio("voice.mp3");
-    audio.play().catch(() => {
-        document.getElementById("answer").innerText =
-            "Voice file play nahi ho paayi.";
-    });
+function showToast(message) {
+    $("toast").innerText = message;
+}
+
+function addHistory(question, answer) {
+    const history = $("history");
+
+    const user = document.createElement("div");
+    user.className = "message user-message";
+    user.innerText = "Sir: " + question;
+
+    const jarvis = document.createElement("div");
+    jarvis.className = "message jarvis-message";
+    jarvis.innerText = "JARVIS: " + answer;
+
+    history.appendChild(user);
+    history.appendChild(jarvis);
 }
 
 async function send() {
-    let input = document.getElementById("command");
-    let answer = document.getElementById("answer");
-    let command = input.value.trim();
+    const input = $("command");
+    const command = input.value.trim();
 
-    if (!command) return;
+    if (!command || busy) return;
 
-    answer.innerText = "JARVIS is thinking...";
+    busy = true;
+    $("sendBtn").disabled = true;
+    $("loader").style.display = "block";
+    $("answer").innerText = "JARVIS is processing your request...";
+    showToast("");
 
     try {
-        let response = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                command: command
-            })
-        });
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 60000);
+
+        let response;
+        try {
+            response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({command: command}),
+                signal: controller.signal
+            });
+        } finally {
+            clearTimeout(timeout);
+        }
 
         if (!response.ok) {
             throw new Error("Server error: " + response.status);
         }
 
-        let data = await response.json();
+        const data = await response.json();
 
-        answer.innerText = data.response || "No response received.";
+        if (!data.response) {
+            throw new Error("Empty response received");
+        }
+
+        lastAnswer = String(data.response);
+        $("answer").innerText = lastAnswer;
+        addHistory(command, lastAnswer);
+        input.value = "";
 
     } catch (error) {
-        answer.innerText =
-            "Connection Error! Backend server check karein.";
+        if (error.name === "AbortError") {
+            $("answer").innerText = "Request timed out. Sir, dobara try karein.";
+        } else {
+            $("answer").innerText = "Connection error: " + error.message;
+        }
+    } finally {
+        busy = false;
+        $("sendBtn").disabled = false;
+        $("loader").style.display = "none";
     }
 }
 
@@ -199,29 +344,88 @@ function startVoice() {
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-        document.getElementById("answer").innerText =
-            "Voice recognition is not supported in this browser.";
+        showToast("Voice recognition is not supported in this browser.");
         return;
     }
 
-    const recognition = new SpeechRecognition();
-    recognition.lang = "hi-IN";
-    recognition.start();
+    stopVoice();
 
-    recognition.onresult = function(event) {
-        let text = event.results[0][0].transcript;
-        document.getElementById("command").value = text;
+    recognition = new SpeechRecognition();
+    recognition.lang = "hi-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => showToast("Listening... Sir, boliye.");
+    recognition.onresult = event => {
+        $("command").value = event.results[0][0].transcript;
+        showToast("Voice received.");
         send();
     };
 
-    recognition.onerror = function() {
-        document.getElementById("answer").innerText =
-            "Voice recognition error.";
+    recognition.onerror = event => {
+        showToast("Voice error: " + event.error);
     };
+
+    recognition.onend = () => {
+        recognition = null;
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+        showToast("Microphone start nahi ho paya.");
+    }
 }
 
-</script>
+function stopVoice() {
+    if (recognition) {
+        recognition.stop();
+        recognition = null;
+    }
 
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+    showToast("Voice stopped.");
+}
+
+function speakAnswer() {
+    if (!lastAnswer) {
+        showToast("Abhi koi jawab available nahi hai.");
+        return;
+    }
+
+    if (!("speechSynthesis" in window)) {
+        showToast("Speech output supported nahi hai.");
+        return;
+    }
+
+    speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(lastAnswer);
+    speech.lang = "hi-IN";
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    speechSynthesis.speak(speech);
+    showToast("JARVIS is speaking...");
+}
+
+function newChat() {
+    $("history").innerHTML = "";
+    $("command").value = "";
+    $("answer").innerText = "Namaste sir! Nayi conversation shuru karein.";
+    lastAnswer = "";
+    showToast("New chat started.");
+}
+
+$("command").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        send();
+    }
+});
+</script>
 </body>
 </html>
-
