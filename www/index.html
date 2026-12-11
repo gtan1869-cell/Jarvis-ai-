@@ -7,425 +7,376 @@
 <title>JARVIS AI</title>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;font-family:Arial,sans-serif;
+ background:radial-gradient(circle at top,#12314b,#07111f 65%);
+ color:#00eaff;text-align:center
 }
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background: radial-gradient(circle at top, #12314b, #07111f 65%);
-    color: #00eaff;
-    text-align: center;
+.container{width:100%;max-width:700px;margin:auto;padding:20px 15px 40px}
+h1{font-size:clamp(30px,8vw,45px);letter-spacing:5px;text-shadow:0 0 18px #00eaff}
+.card{
+ background:rgba(16,31,50,.95);border:1px solid #00eaff;
+ border-radius:18px;padding:22px;margin-top:20px;box-shadow:0 0 22px #003b55
 }
-
-.container {
-    width: 100%;
-    max-width: 700px;
-    margin: auto;
-    padding: 20px 15px 40px;
+.status{color:#7af2ff;font-size:13px;letter-spacing:2px}
+input{
+ width:100%;padding:16px;border-radius:10px;border:1px solid #00eaff;
+ background:#07111f;color:white;font-size:16px;margin:15px 0;outline:none
 }
-
-h1 {
-    font-size: clamp(30px, 8vw, 45px);
-    letter-spacing: 5px;
-    text-shadow: 0 0 18px #00eaff;
+input:focus{box-shadow:0 0 12px #00eaff}
+button{
+ background:#00cce8;color:#00131b;border:0;border-radius:9px;
+ padding:13px 18px;margin:6px;font-size:14px;font-weight:bold;cursor:pointer
 }
-
-.card {
-    background: rgba(16, 31, 50, 0.95);
-    border: 1px solid #00eaff;
-    border-radius: 18px;
-    padding: 22px;
-    margin-top: 25px;
-    box-shadow: 0 0 22px #003b55;
+button:hover{background:#7af2ff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#183a55;color:#7af2ff;border:1px solid #00eaff}
+#inside,#dashboard,#adminPanel{display:none}
+#answer{
+ color:white;background:#07111f;border:1px solid #183a55;border-radius:10px;
+ padding:17px;min-height:65px;max-height:55vh;overflow-y:auto;
+ overflow-wrap:anywhere;white-space:pre-wrap;text-align:left;line-height:1.65;margin-top:20px
 }
-
-.status {
-    color: #7af2ff;
-    font-size: 13px;
-    letter-spacing: 2px;
-}
-
-input {
-    width: 100%;
-    padding: 16px;
-    border-radius: 10px;
-    border: 1px solid #00eaff;
-    background: #07111f;
-    color: white;
-    font-size: 16px;
-    margin: 15px 0;
-    outline: none;
-}
-
-input:focus {
-    box-shadow: 0 0 12px #00eaff;
-}
-
-button {
-    background: #00cce8;
-    color: #00131b;
-    border: none;
-    border-radius: 9px;
-    padding: 13px 18px;
-    margin: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-button:hover {
-    background: #7af2ff;
-    transform: translateY(-2px);
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.secondary {
-    background: #183a55;
-    color: #7af2ff;
-    border: 1px solid #00eaff;
-}
-
-#inside {
-    display: none;
-}
-
-#answer {
-    color: white;
-    background: #07111f;
-    border: 1px solid #183a55;
-    border-radius: 10px;
-    padding: 17px;
-    min-height: 65px;
-    max-height: 55vh;
-    overflow-y: auto;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    text-align: left;
-    line-height: 1.65;
-    margin-top: 20px;
-    scrollbar-width: thin;
-}
-
-#history {
-    text-align: left;
-    margin-top: 18px;
-}
-
-.message {
-    padding: 12px;
-    margin: 9px 0;
-    border-radius: 9px;
-    background: #10263c;
-    color: white;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-.user-message {
-    border-left: 3px solid #00eaff;
-}
-
-.jarvis-message {
-    border-left: 3px solid #48d597;
-}
-
-#loader {
-    display: none;
-    padding: 15px;
-    color: #7af2ff;
-}
-
-.dot {
-    display: inline-block;
-    animation: blink 1s infinite;
-}
-
-@keyframes blink {
-    0%, 100% { opacity: 0.2; }
-    50% { opacity: 1; }
-}
-
-#toast {
-    color: #7af2ff;
-    font-size: 13px;
-    min-height: 20px;
-    margin-top: 10px;
-}
-
-.button-row {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.footer {
-    color: #64859b;
-    font-size: 12px;
-    margin-top: 25px;
-}
-
-@media(max-width: 420px) {
-    .card { padding: 15px; }
-    button { padding: 12px 13px; }
-}
+#history{text-align:left;margin-top:18px}
+.message{padding:12px;margin:9px 0;border-radius:9px;background:#10263c;color:white;overflow-wrap:anywhere;white-space:pre-wrap}
+.user-message{border-left:3px solid #00eaff}
+.jarvis-message{border-left:3px solid #48d597}
+#loader{display:none;padding:15px;color:#7af2ff}
+.dot{display:inline-block;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+#toast{color:#7af2ff;font-size:13px;min-height:20px;margin-top:10px}
+.button-row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.footer{color:#64859b;font-size:12px;margin-top:25px}
+.account{overflow-wrap:anywhere;color:#b5eefa;font-size:13px}
+.panel-text{color:white;line-height:1.7}
+.hidden{display:none!important}
+@media(max-width:420px){.card{padding:15px}button{padding:12px 13px}}
 </style>
 </head>
 
 <body>
 <div class="container">
 
-    <div id="home">
-        <h1>J.A.R.V.I.S</h1>
-        <p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+ <h1>J.A.R.V.I.S</h1>
+ <p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
 
-        <div class="card">
-            <h2>Welcome Sir</h2>
-            <p>Your Personal AI Assistant</p>
-            <p class="status">● SYSTEM READY</p>
-            <button onclick="openPage()">START JARVIS</button>
-        </div>
-    </div>
+ <!-- LOGIN -->
+ <section id="loginSection" class="card">
+  <h2>Welcome Sir</h2>
+  <p>Your Personal AI Assistant</p>
+  <p class="status">● SECURE LOGIN</p>
+  <p class="panel-text">Continue with your GitHub account to access JARVIS.</p>
+  <button id="loginBtn" onclick="loginWithGitHub()">GITHUB LOGIN</button>
+  <p id="loginMessage" class="status"></p>
+ </section>
 
-    <div id="inside">
-        <h1>J.A.R.V.I.S</h1>
-        <p class="status" id="status">● SYSTEM ONLINE</p>
+ <!-- DASHBOARD -->
+ <section id="dashboard" class="card">
+  <h2>JARVIS Dashboard</h2>
+  <p class="status">● ACCOUNT ACTIVE</p>
+  <p class="account" id="userEmail"></p>
+  <p class="panel-text">Account Plan: <strong id="userRole">FREE</strong></p>
 
-        <div class="card">
-            <h2>Talk to JARVIS</h2>
+  <button onclick="openPage()">START JARVIS</button>
+  <button class="secondary" id="adminBtn" onclick="showAdmin()">ADMIN PANEL</button>
+  <button class="secondary" onclick="logout()">LOGOUT</button>
+ </section>
 
-            <input
-                type="text"
-                id="command"
-                placeholder="Sir, type your command..."
-                autocomplete="off"
-            >
+ <!-- ADMIN PANEL -->
+ <section id="adminPanel" class="card">
+  <h2>JARVIS ADMIN PANEL</h2>
+  <p class="status">● ADMIN ACCESS GRANTED</p>
+  <p class="panel-text">Welcome, Sir. Admin account verified.</p>
+  <p class="account" id="adminEmail"></p>
+  <p class="panel-text">Role: ADMIN</p>
+  <p class="panel-text">Yahan se aage user management, plans aur website controls add karenge.</p>
+  <button class="secondary" onclick="backDashboard()">BACK TO DASHBOARD</button>
+ </section>
 
-            <div class="button-row">
-                <button id="sendBtn" onclick="send()">SEND</button>
-                <button id="micBtn" onclick="startVoice()">🎤 VOICE</button>
-                <button class="secondary" onclick="speakAnswer()">🔊 SPEAK</button>
-            </div>
+ <!-- JARVIS CHAT -->
+ <section id="inside">
+  <p class="status" id="status">● SYSTEM ONLINE</p>
+  <div class="card">
+   <h2>Talk to JARVIS</h2>
+   <input type="text" id="command" placeholder="Sir, type your command..." autocomplete="off">
 
-            <div id="loader">
-                JARVIS is thinking<span class="dot">...</span>
-            </div>
+   <div class="button-row">
+    <button id="sendBtn" onclick="send()">SEND</button>
+    <button onclick="startVoice()">🎤 VOICE</button>
+    <button class="secondary" onclick="speakAnswer()">🔊 SPEAK</button>
+   </div>
 
-            <div id="answer">
-                Namaste sir! JARVIS aapki seva mein hazir hai.
-            </div>
+   <div id="loader">JARVIS is thinking<span class="dot">...</span></div>
+   <div id="answer">Namaste sir! JARVIS aapki seva mein hazir hai.</div>
+   <div id="toast"></div>
 
-            <div id="toast"></div>
+   <div class="button-row">
+    <button class="secondary" onclick="newChat()">NEW CHAT</button>
+    <button class="secondary" onclick="stopVoice()">STOP VOICE</button>
+    <button class="secondary" onclick="backDashboard()">DASHBOARD</button>
+   </div>
+   <div id="history"></div>
+  </div>
+ </section>
 
-            <div class="button-row">
-                <button class="secondary" onclick="newChat()">NEW CHAT</button>
-                <button class="secondary" onclick="stopVoice()">STOP VOICE</button>
-                <button class="secondary" onclick="goHome()">HOME</button>
-            </div>
-
-            <div id="history"></div>
-        </div>
-    </div>
-
-    <div class="footer">JARVIS AI • Personal Assistant</div>
+ <div class="footer">JARVIS AI • Personal Assistant</div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://xggyqozabeloavhbzazj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YrOy9RecAnJEvLUbHma4dA_cjk-zmSP";
+const ADMIN_EMAIL = "gtan1869@gmail.com";
 const API_URL = "https://jarvis-ai-backbend.onrender.com/command";
 
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+let currentUser = null;
+let currentRole = "free";
 let busy = false;
 let recognition = null;
 let lastAnswer = "";
 
 const $ = id => document.getElementById(id);
 
-function openPage() {
-    $("home").style.display = "none";
-    $("inside").style.display = "block";
-    $("status").innerText = "● SYSTEM ONLINE";
-    $("command").focus();
+function showOnly(section){
+ ["loginSection","dashboard","adminPanel","inside"].forEach(id=>{
+  $(id).style.display = id === section ? "block" : "none";
+ });
 }
 
-function goHome() {
-    stopVoice();
-    $("inside").style.display = "none";
-    $("home").style.display = "block";
+async function loginWithGitHub(){
+ $("loginBtn").disabled = true;
+ $("loginMessage").innerText = "Connecting to GitHub...";
+
+ const {error} = await supabaseClient.auth.signInWithOAuth({
+  provider:"github",
+  options:{redirectTo:window.location.origin}
+ });
+
+ if(error){
+  $("loginMessage").innerText = "Login error: " + error.message;
+  $("loginBtn").disabled = false;
+ }
 }
 
-function showToast(message) {
-    $("toast").innerText = message;
+async function loadProfile(user){
+ currentUser = user;
+ $("loginMessage").innerText = "Loading your account...";
+
+ let profile = null;
+ let profileError = null;
+
+ // Trigger ko profile create karne ka thoda samay dete hain.
+ for(let attempt=0;attempt<4;attempt++){
+  const result = await supabaseClient
+   .from("profiles")
+   .select("display_name, role")
+   .eq("id",user.id)
+   .maybeSingle();
+
+  profile = result.data;
+  profileError = result.error;
+
+  if(profile || profileError) break;
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+
+ if(profileError){
+  $("loginMessage").innerText = "Profile error: " + profileError.message;
+  showOnly("loginSection");
+  return;
+ }
+
+ if(!profile){
+  $("loginMessage").innerText =
+   "Profile nahi mila. Supabase profiles trigger check karein.";
+  showOnly("loginSection");
+  return;
+ }
+
+ currentRole = profile.role || "free";
+
+ // Admin ke liye email aur database role dono verify honge.
+ const isAdmin =
+  user.email &&
+  user.email.toLowerCase() === ADMIN_EMAIL &&
+  currentRole === "admin";
+
+ $("userEmail").innerText = user.email || "GitHub account";
+ $("userRole").innerText = isAdmin ? "ADMIN" : "FREE";
+ $("adminEmail").innerText = user.email || "";
+
+ $("adminBtn").style.display = isAdmin ? "inline-block" : "none";
+ showOnly("dashboard");
 }
 
-function addHistory(question, answer) {
-    const history = $("history");
-
-    const user = document.createElement("div");
-    user.className = "message user-message";
-    user.innerText = "Sir: " + question;
-
-    const jarvis = document.createElement("div");
-    jarvis.className = "message jarvis-message";
-    jarvis.innerText = "JARVIS: " + answer;
-
-    history.appendChild(user);
-    history.appendChild(jarvis);
+async function logout(){
+ stopVoice();
+ await supabaseClient.auth.signOut();
+ currentUser = null;
+ currentRole = "free";
+ showOnly("loginSection");
+ $("loginMessage").innerText = "You are logged out.";
 }
 
-async function send() {
-    const input = $("command");
-    const command = input.value.trim();
-
-    if (!command || busy) return;
-
-    busy = true;
-    $("sendBtn").disabled = true;
-    $("loader").style.display = "block";
-    $("answer").innerText = "JARVIS is processing your request...";
-    showToast("");
-
-    try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000);
-
-        let response;
-        try {
-            response = await fetch(API_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({command: command}),
-                signal: controller.signal
-            });
-        } finally {
-            clearTimeout(timeout);
-        }
-
-        if (!response.ok) {
-            throw new Error("Server error: " + response.status);
-        }
-
-        const data = await response.json();
-
-        if (!data.response) {
-            throw new Error("Empty response received");
-        }
-
-        lastAnswer = String(data.response);
-        $("answer").innerText = lastAnswer;
-        addHistory(command, lastAnswer);
-        input.value = "";
-
-    } catch (error) {
-        if (error.name === "AbortError") {
-            $("answer").innerText = "Request timed out. Sir, dobara try karein.";
-        } else {
-            $("answer").innerText = "Connection error: " + error.message;
-        }
-    } finally {
-        busy = false;
-        $("sendBtn").disabled = false;
-        $("loader").style.display = "none";
-    }
+function openPage(){
+ if(!currentUser) return;
+ showOnly("inside");
+ $("status").innerText = "● SYSTEM ONLINE";
+ $("command").focus();
 }
 
-function startVoice() {
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-        showToast("Voice recognition is not supported in this browser.");
-        return;
-    }
-
-    stopVoice();
-
-    recognition = new SpeechRecognition();
-    recognition.lang = "hi-IN";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-
-    recognition.onstart = () => showToast("Listening... Sir, boliye.");
-    recognition.onresult = event => {
-        $("command").value = event.results[0][0].transcript;
-        showToast("Voice received.");
-        send();
-    };
-
-    recognition.onerror = event => {
-        showToast("Voice error: " + event.error);
-    };
-
-    recognition.onend = () => {
-        recognition = null;
-    };
-
-    try {
-        recognition.start();
-    } catch (error) {
-        showToast("Microphone start nahi ho paya.");
-    }
+function showAdmin(){
+ if(!currentUser || currentRole !== "admin" ||
+    currentUser.email.toLowerCase() !== ADMIN_EMAIL){
+  alert("Admin access denied.");
+  return;
+ }
+ showOnly("adminPanel");
 }
 
-function stopVoice() {
-    if (recognition) {
-        recognition.stop();
-        recognition = null;
-    }
-
-    if ("speechSynthesis" in window) {
-        speechSynthesis.cancel();
-    }
-
-    showToast("Voice stopped.");
+function backDashboard(){
+ stopVoice();
+ if(currentUser) showOnly("dashboard");
 }
 
-function speakAnswer() {
-    if (!lastAnswer) {
-        showToast("Abhi koi jawab available nahi hai.");
-        return;
-    }
+function showToast(message){$("toast").innerText=message}
 
-    if (!("speechSynthesis" in window)) {
-        showToast("Speech output supported nahi hai.");
-        return;
-    }
-
-    speechSynthesis.cancel();
-
-    const speech = new SpeechSynthesisUtterance(lastAnswer);
-    speech.lang = "hi-IN";
-    speech.rate = 1;
-    speech.pitch = 1;
-
-    speechSynthesis.speak(speech);
-    showToast("JARVIS is speaking...");
+function addHistory(question,answer){
+ const history=$("history");
+ const user=document.createElement("div");
+ user.className="message user-message";
+ user.innerText="Sir: "+question;
+ const jarvis=document.createElement("div");
+ jarvis.className="message jarvis-message";
+ jarvis.innerText="JARVIS: "+answer;
+ history.appendChild(user);
+ history.appendChild(jarvis);
 }
 
-function newChat() {
-    $("history").innerHTML = "";
-    $("command").value = "";
-    $("answer").innerText = "Namaste sir! Nayi conversation shuru karein.";
-    lastAnswer = "";
-    showToast("New chat started.");
+async function send(){
+ const input=$("command");
+ const command=input.value.trim();
+ if(!command || busy || !currentUser) return;
+
+ busy=true;
+ $("sendBtn").disabled=true;
+ $("loader").style.display="block";
+ $("answer").innerText="JARVIS is processing your request...";
+ showToast("");
+
+ try{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),60000);
+  let response;
+
+  try{
+   response=await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({command}),
+    signal:controller.signal
+   });
+  }finally{clearTimeout(timeout)}
+
+  if(!response.ok) throw new Error("Server error: "+response.status);
+  const data=await response.json();
+  if(!data.response) throw new Error("Empty response received");
+
+  lastAnswer=String(data.response);
+  $("answer").innerText=lastAnswer;
+  addHistory(command,lastAnswer);
+  input.value="";
+ }catch(error){
+  $("answer").innerText=error.name==="AbortError"
+   ?"Request timed out. Sir, dobara try karein."
+   :"Connection error: "+error.message;
+ }finally{
+  busy=false;
+  $("sendBtn").disabled=false;
+  $("loader").style.display="none";
+ }
 }
 
-$("command").addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        event.preventDefault();
-        send();
-    }
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){showToast("Voice recognition is not supported.");return}
+ stopVoice();
+ recognition=new SpeechRecognition();
+ recognition.lang="hi-IN";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+ recognition.onstart=()=>showToast("Listening... Sir, boliye.");
+ recognition.onresult=event=>{
+  $("command").value=event.results[0][0].transcript;
+  showToast("Voice received.");
+  send();
+ };
+ recognition.onerror=event=>showToast("Voice error: "+event.error);
+ recognition.onend=()=>{recognition=null};
+ try{recognition.start()}catch(error){showToast("Microphone start nahi ho paya.")}
+}
+
+function stopVoice(){
+ if(recognition){recognition.stop();recognition=null}
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+
+function speakAnswer(){
+ if(!lastAnswer){showToast("Abhi koi jawab available nahi hai.");return}
+ if(!("speechSynthesis" in window)){showToast("Speech output supported nahi hai.");return}
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(lastAnswer);
+ speech.lang="hi-IN";
+ speech.rate=1;
+ speech.pitch=1;
+ speechSynthesis.speak(speech);
+ showToast("JARVIS is speaking...");
+}
+
+function newChat(){
+ $("history").innerHTML="";
+ $("command").value="";
+ $("answer").innerText="Namaste sir! Nayi conversation shuru karein.";
+ lastAnswer="";
+ showToast("New chat started.");
+}
+
+$("command").addEventListener("keydown",event=>{
+ if(event.key==="Enter"){event.preventDefault();send()}
 });
+
+// Restore existing login after refresh and handle OAuth return.
+async function initialize(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error){
+  $("loginMessage").innerText=error.message;
+  return;
+ }
+ if(data.session?.user){
+  await loadProfile(data.session.user);
+ }else{
+  showOnly("loginSection");
+ }
+}
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN" && session?.user){
+  setTimeout(()=>loadProfile(session.user),0);
+ }
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  currentRole="free";
+  showOnly("loginSection");
+ }
+});
+
+initialize();
 </script>
 </body>
 </html>
