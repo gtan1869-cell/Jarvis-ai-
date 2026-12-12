@@ -51,7 +51,54 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .account{overflow-wrap:anywhere;color:#b5eefa;font-size:13px}
 .panel-text{color:white;line-height:1.7}
 .hidden{display:none!important}
-@media(max-width:420px){.card{padding:15px}button{padding:12px 13px}}
+
+/* JARVIS ANIMATED CAT CHAT */
+#catStage{
+ display:flex;align-items:center;justify-content:center;
+ gap:16px;padding:18px 8px;flex-wrap:wrap;
+}
+#robotCat{
+ font-size:76px;display:inline-block;
+ filter:drop-shadow(0 0 15px #00eaff);
+ animation:catFloat 2s ease-in-out infinite;
+}
+#catStage.thinking #robotCat{
+ animation:catThink .45s ease-in-out infinite alternate;
+}
+.catBubble{
+ background:#102b42;border:1px solid #00eaff;
+ color:white;border-radius:18px 18px 18px 3px;
+ padding:13px 16px;max-width:75%;
+ line-height:1.6;text-align:left;
+ box-shadow:0 0 12px #003b55;
+}
+#history .message{max-width:88%;padding:13px 15px}
+#history .user-message{
+ margin-left:auto;background:#123d55;
+ border-left:0;border-right:3px solid #00eaff;
+ border-radius:15px 15px 3px 15px;
+}
+#history .jarvis-message{
+ margin-right:auto;background:#102b42;
+ border-left:3px solid #48d597;
+ border-radius:15px 15px 15px 3px;
+}
+.cat-reply{
+ display:flex;align-items:flex-start;gap:9px;
+ text-align:left;margin:12px 0;
+}
+.cat-icon{font-size:30px;flex-shrink:0;
+ animation:catFloat 2s ease-in-out infinite}
+.cat-reply .message{flex:1}
+@keyframes catFloat{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-9px)}
+}
+@keyframes catThink{
+ from{transform:rotate(-8deg) scale(1)}
+ to{transform:rotate(8deg) scale(1.08)}
+}
+\n@media(max-width:420px){.card{padding:15px}button{padding:12px 13px}}
 </style>
 </head>
 
@@ -134,6 +181,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <p class="status" id="status">● SYSTEM ONLINE</p>
   <div class="card">
    <h2>Talk to JARVIS</h2>
+   <div id="catStage">
+    <div id="robotCat">🐱</div>
+    <div class="catBubble" id="catStatus">Namaste Sir! Main aapki seva mein hazir hoon.</div>
+   </div>
    <input type="text" id="command" placeholder="Sir, type your command..." autocomplete="off">
 
    <div class="button-row">
@@ -370,14 +421,25 @@ function showToast(message){$("toast").innerText=message}
 
 function addHistory(question,answer){
  const history=$("history");
+
  const user=document.createElement("div");
  user.className="message user-message";
  user.innerText="Sir: "+question;
+
+ const reply=document.createElement("div");
+ reply.className="cat-reply";
+
+ const avatar=document.createElement("div");
+ avatar.className="cat-icon";
+ avatar.innerText="🐱";
+
  const jarvis=document.createElement("div");
  jarvis.className="message jarvis-message";
  jarvis.innerText="JARVIS: "+answer;
- history.appendChild(user);
- history.appendChild(jarvis);
+
+ reply.append(avatar,jarvis);
+ history.append(user,reply);
+ history.scrollTop=history.scrollHeight;
 }
 
 async function send(){
@@ -387,7 +449,7 @@ async function send(){
 
  busy=true;
  $("sendBtn").disabled=true;
- $("loader").style.display="block";
+ $("loader").style.display="block";\n $("catStage").classList.add("thinking");\n $("catStatus").innerText="Sir, main soch raha hoon...";
  $("answer").innerText="JARVIS is processing your request...";
  showToast("");
 
