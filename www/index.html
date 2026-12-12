@@ -66,8 +66,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <h2>Welcome Sir</h2>
   <p>Your Personal AI Assistant</p>
   <p class="status">● SECURE LOGIN</p>
-  <p class="panel-text">Continue with your GitHub account to access JARVIS.</p>
+  <p class="panel-text">Choose your login method to access JARVIS.</p>
   <button id="loginBtn" onclick="loginWithGitHub()">GITHUB LOGIN</button>
+  <button id="googleLoginBtn" class="secondary" onclick="loginWithGoogle()">CONTINUE WITH GOOGLE</button>
   <p id="loginMessage" class="status"></p>
  </section>
 
@@ -181,6 +182,21 @@ function showOnly(section){
  ["loginSection","dashboard","adminPanel","inside"].forEach(id=>{
   $(id).style.display = id === section ? "block" : "none";
  });
+}
+
+async function loginWithGoogle(){
+ $("googleLoginBtn").disabled = true;
+ $("loginMessage").innerText = "Connecting to Google...";
+
+ const {error} = await supabaseClient.auth.signInWithOAuth({
+  provider:"google",
+  options:{redirectTo:window.location.origin}
+ });
+
+ if(error){
+  $("loginMessage").innerText = "Google login error: " + error.message;
+  $("googleLoginBtn").disabled = false;
+ }
 }
 
 async function loginWithGitHub(){
