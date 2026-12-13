@@ -127,8 +127,55 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <p class="panel-text">Account Plan: <strong id="userRole">FREE</strong></p>
 
   <button onclick="openPage()">START JARVIS</button>
+  <button class="secondary" onclick="showInstagram()">INSTAGRAM AI MANAGER</button>
   <button class="secondary" id="adminBtn" onclick="showAdmin()">ADMIN PANEL</button>
   <button class="secondary" onclick="logout()">LOGOUT</button>
+ </section>
+
+
+ <!-- INSTAGRAM AI MANAGER -->
+ <section id="instagramPanel" class="card">
+  <h2>INSTAGRAM AI MANAGER</h2>
+  <p class="status">● JARVIS SOCIAL INTELLIGENCE</p>
+
+  <div class="card">
+   <h3>Instagram Account</h3>
+   <p id="instagramStatus" class="panel-text">
+    Instagram connection setup required.
+   </p>
+   <button disabled>CONNECT INSTAGRAM</button>
+   <p class="status">META API INTEGRATION PENDING</p>
+  </div>
+
+  <div class="card">
+   <h3>AI TREND INTELLIGENCE</h3>
+   <p class="panel-text">Discover content ideas for your niche.</p>
+   <input id="instagramNiche"
+    placeholder="Your niche (e.g. Music, Tech, Fashion)"
+    disabled>
+   <button disabled>FIND TRENDING IDEAS</button>
+  </div>
+
+  <div class="card">
+   <h3>REELS AUTO-PILOT</h3>
+   <p class="panel-text">
+    AI scripts, video creation and automatic publishing.
+   </p>
+   <p class="status">PREMIUM SUBSCRIPTION REQUIRED</p>
+   <button disabled>AUTO-PILOT OFF</button>
+  </div>
+
+  <div class="card">
+   <h3>REEL ANALYTICS</h3>
+   <p class="panel-text">
+    Views, reach and engagement reports will appear here
+    after Instagram integration.
+   </p>
+  </div>
+
+  <button class="secondary" onclick="backDashboard()">
+   BACK TO DASHBOARD
+  </button>
  </section>
 
  <!-- ADMIN PANEL -->
@@ -230,23 +277,39 @@ let lastAnswer = "";
 const $ = id => document.getElementById(id);
 
 function showOnly(section){
- ["loginSection","dashboard","adminPanel","inside"].forEach(id=>{
+ ["loginSection","dashboard","adminPanel","inside","instagramPanel"].forEach(id=>{
   $(id).style.display = id === section ? "block" : "none";
  });
 }
 
 async function loginWithGoogle(){
- $("googleLoginBtn").disabled = true;
- $("loginMessage").innerText = "Connecting to Google...";
+ const btn = $("googleLoginBtn");
+ const msg = $("loginMessage");
 
- const {error} = await supabaseClient.auth.signInWithOAuth({
-  provider:"google",
-  options:{redirectTo:window.location.origin}
- });
+ btn.disabled = true;
+ msg.innerText = "Connecting to Google...";
 
- if(error){
-  $("loginMessage").innerText = "Google login error: " + error.message;
-  $("googleLoginBtn").disabled = false;
+ try {
+  if (!supabaseClient) {
+   throw new Error("Supabase client not initialized.");
+  }
+
+  const { data, error } = await supabaseClient.auth.signInWithOAuth({
+   provider: "google",
+   options: {
+    redirectTo: window.location.origin
+   }
+  });
+
+  if (error) throw error;
+  if (!data || !data.url) {
+   throw new Error("Google login URL was not generated.");
+  }
+
+ } catch (error) {
+  console.error("Google login failed:", error);
+  msg.innerText = "Google login error: " + error.message;
+  btn.disabled = false;
  }
 }
 
@@ -323,6 +386,11 @@ async function logout(){
  currentRole = "free";
  showOnly("loginSection");
  $("loginMessage").innerText = "You are logged out.";
+}
+
+function showInstagram(){
+ if(!currentUser) return;
+ showOnly("instagramPanel");
 }
 
 function openPage(){
