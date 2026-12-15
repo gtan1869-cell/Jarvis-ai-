@@ -209,7 +209,8 @@ class Jarvis:
         api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
 
         if not api_key:
-            return self.web_search(command)
+            print("ERROR: GEMINI_API_KEY is missing")
+            return "Sir, Render par Gemini API key nahi mil rahi. Environment settings check karein."
 
         try:
             client = genai.Client(api_key=api_key)
