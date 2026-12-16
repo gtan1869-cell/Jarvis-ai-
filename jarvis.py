@@ -205,37 +205,43 @@ class Jarvis:
             return "Search Error: " + str(e)
 
 
-    def openai_response(self, command):
-        api_key = os.environ.get("OPENAI_API_KEY")
+    def groq_response(self, command):
+        api_key = os.environ.get("GROQ_API_KEY")
 
         if not api_key:
-            print("ERROR: OPENAI_API_KEY is missing")
-            return "Sir, OpenAI API key Render par nahi mili."
+            print("ERROR: GROQ_API_KEY is missing")
+            return "Sir, Groq API key Render par nahi mili."
 
         try:
-            client = OpenAI(api_key=api_key)
-
-            response = client.responses.create(
-                model=os.environ.get("OPENAI_MODEL", "gpt-5.5"),
-                instructions=(
-                    "You are JARVIS, a helpful personal AI assistant. "
-                    "Reply naturally in Hindi or Hinglish when appropriate. "
-                    "Give clear, accurate and useful answers. "
-                    "Do not invent facts."
-                ),
-                input=command
+            client = OpenAI(
+                api_key=api_key,
+                base_url="https://api.groq.com/openai/v1"
             )
 
-            answer = (response.output_text or "").strip()
+            response = client.chat.completions.create(
+                model="openai/gpt-oss-120b",
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are JARVIS, a powerful personal AI assistant. "
+                            "Reply naturally in Hindi or Hinglish. "
+                            "Give detailed and useful answers. "
+                            "Help with business, coding, technology and general knowledge."
+                        )
+                    },
+                    {"role": "user", "content": command}
+                ],
+                temperature=0.7,
+                max_tokens=2000
+            )
 
-            if answer:
-                return answer
-
-            return "Sir, OpenAI se empty response mila."
+            answer = (response.choices[0].message.content or "").strip()
+            return answer or "Sir, Groq se empty response mila."
 
         except Exception as e:
-            print("OpenAI Error:", str(e))
-            return "Sir, OpenAI connection mein problem hai. Render logs check karein."
+            print("Groq Error:", str(e))
+            return "Sir, Groq AI connection mein problem hai. Render logs check karein."
 
     def process(self, command):
         text = command.strip().lower()
@@ -304,7 +310,7 @@ class Jarvis:
             flags=re.IGNORECASE
         )
 
-        return self.openai_response(command.strip())
+        return self.groq_response(command.strip())
 
 
 jarvis = Jarvis()
