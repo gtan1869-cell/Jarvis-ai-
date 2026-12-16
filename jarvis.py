@@ -6,7 +6,7 @@ import urllib.request
 import urllib.parse
 import json
 import os
-from google import genai
+from openai import OpenAI
 
 class Jarvis:
 
@@ -205,42 +205,37 @@ class Jarvis:
             return "Search Error: " + str(e)
 
 
-    def gemini_response(self, command):
-        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    def openai_response(self, command):
+        api_key = os.environ.get("OPENAI_API_KEY")
 
         if not api_key:
-            print("ERROR: GEMINI_API_KEY is missing")
-            return "Sir, Render par Gemini API key nahi mil rahi. Environment settings check karein."
+            print("ERROR: OPENAI_API_KEY is missing")
+            return "Sir, OpenAI API key Render par nahi mili."
 
         try:
-            client = genai.Client(api_key=api_key)
+            client = OpenAI(api_key=api_key)
 
-            prompt = (
-                "You are JARVIS, a helpful personal AI assistant. "
-                "Reply naturally in the user's language, especially Hindi "
-                "or Hinglish. Give clear, accurate and useful answers. "
-                "Do not invent facts.\n\n"
-                "User: " + command
+            response = client.responses.create(
+                model=os.environ.get("OPENAI_MODEL", "gpt-5.5"),
+                instructions=(
+                    "You are JARVIS, a helpful personal AI assistant. "
+                    "Reply naturally in Hindi or Hinglish when appropriate. "
+                    "Give clear, accurate and useful answers. "
+                    "Do not invent facts."
+                ),
+                input=command
             )
 
-            response = client.models.generate_content(
-                model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
-                contents=prompt
-            )
-
-            answer = (response.text or "").strip()
+            answer = (response.output_text or "").strip()
 
             if answer:
                 return answer
 
-            return "Sir, Gemini se empty response mila."
+            return "Sir, OpenAI se empty response mila."
 
         except Exception as e:
-            print("Gemini Error:", str(e))
-            return (
-                "Sir, Gemini connection mein problem hai. "
-                "Render logs aur API configuration check karein."
-            )
+            print("OpenAI Error:", str(e))
+            return "Sir, OpenAI connection mein problem hai. Render logs check karein."
 
     def process(self, command):
         text = command.strip().lower()
@@ -309,7 +304,7 @@ class Jarvis:
             flags=re.IGNORECASE
         )
 
-        return self.gemini_response(command.strip())
+        return self.openai_response(command.strip())
 
 
 jarvis = Jarvis()
