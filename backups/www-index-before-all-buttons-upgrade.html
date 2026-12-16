@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #07111f;
+    color: #00eaff;
+    text-align: center;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 25px 18px;
+}
+
+h1 {
+    font-size: 38px;
+    letter-spacing: 5px;
+    text-shadow: 0 0 15px #00eaff;
+}
+
+.card {
+    background: #101f32;
+    border: 1px solid #00eaff;
+    border-radius: 15px;
+    padding: 22px;
+    margin-top: 25px;
+    box-shadow: 0 0 15px #003b55;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #00eaff;
+    background: #07111f;
+    color: white;
+    font-size: 16px;
+    margin: 12px 0;
+}
+
+button {
+    background: #00cce8;
+    color: #00131b;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 22px;
+    margin: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #7af2ff;
+}
+
+#answer {
+    color: white;
+    background: #07111f;
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 55px;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+
+#inside {
+    display: none;
+}
+
+.status {
+    color: #7af2ff;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="home">
+        <h1>J.A.R.V.I.S</h1>
+        <p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
+        <div class="card">
+            <h2>Welcome Sir</h2>
+            <p>Your Personal AI Assistant</p>
+            <button onclick="openPage()">START JARVIS</button>
+        </div>
+    </div>
+
+    <div id="inside">
+        <h1>J.A.R.V.I.S</h1>
+        <p class="status">● SYSTEM READY</p>
+
+        <div class="card">
+            <h2>Talk to JARVIS</h2>
+
+            <input
+                type="text"
+                id="command"
+                placeholder="Sir, type your command..."
+                onkeydown="if(event.key==='Enter') send()"
+            >
+
+            <button onclick="send()">SEND</button>
+            <button onclick="startVoice()">🎤 VOICE</button>
+            <button onclick="playVoice()">🔊 VOICE</button>
+
+            <div id="answer">
+                Namaste sir! JARVIS aapki seva mein hazir hai.
+            </div>
+
+            <br>
+            <button onclick="goHome()">HOME</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+// IMPORTANT:
+// Online hosting ke liye yahan apne deployed
+// backend ka HTTPS URL lagana hoga.
+// Local testing ke liye 127.0.0.1 use ho sakta hai.
+
+const API_URL = "https://jarvis-ai-backbend.onrender.com/command";
+
+function openPage() {
+    document.getElementById("home").style.display = "none";
+    document.getElementById("inside").style.display = "block";
+}
+
+function goHome() {
+    document.getElementById("inside").style.display = "none";
+    document.getElementById("home").style.display = "block";
+}
+
+function playVoice() {
+    let audio = new Audio("voice.mp3");
+    audio.play().catch(() => {
+        document.getElementById("answer").innerText =
+            "Voice file play nahi ho paayi.";
+    });
+}
+
+async function send() {
+    let input = document.getElementById("command");
+    let answer = document.getElementById("answer");
+    let command = input.value.trim();
+
+    if (!command) return;
+
+    answer.innerText = "JARVIS is thinking...";
+
+    try {
+        let response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                command: command
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        let data = await response.json();
+
+        answer.innerText = data.response || "No response received.";
+
+    } catch (error) {
+        answer.innerText =
+            "Connection Error! Backend server check karein.";
+    }
+}
+
+function startVoice() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        document.getElementById("answer").innerText =
+            "Voice recognition is not supported in this browser.";
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "hi-IN";
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        let text = event.results[0][0].transcript;
+        document.getElementById("command").value = text;
+        send();
+    };
+
+    recognition.onerror = function() {
+        document.getElementById("answer").innerText =
+            "Voice recognition error.";
+    };
+}
+
+</script>
+
+</body>
+</html>
+

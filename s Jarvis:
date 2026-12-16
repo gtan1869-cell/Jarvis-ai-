@@ -1,0 +1,273 @@
+[1mdiff --git a/jarvis.py b/jarvis.py[m
+[1mindex 7a6c9f5..b3bed02 100644[m
+[1m--- a/jarvis.py[m
+[1m+++ b/jarvis.py[m
+[36m@@ -1,14 +1,16 @@[m
+[31m-[m
+ import datetime[m
+ import re[m
+ import ast[m
+ import operator[m
+[32m+[m[32mimport urllib.request[m
+[32m+[m[32mimport urllib.parse[m
+[32m+[m[32mimport json[m
+ [m
+ class Jarvis:[m
+ [m
+     def __init__(self):[m
+         self.name = "JARVIS"[m
+[31m-        self.version = "1.0"[m
+[32m+[m[32m        self.version = "2.1"[m
+ [m
+     def calculate(self, command):[m
+         try:[m
+[36m@@ -57,17 +59,162 @@[m [mclass Jarvis:[m
+         except Exception:[m
+             return None[m
+ [m
+[32m+[m[32m    def web_search(self, query):[m
+[32m+[m[32m        try:[m
+[32m+[m[32m            language = ([m
+[32m+[m[32m                "hi" if re.search(r"[\u0900-\u097F]", query)[m
+[32m+[m[32m                else "en"[m
+[32m+[m[32m            )[m
+[32m+[m
+[32m+[m[32m            clean_query = query.strip().rstrip("?.!")[m
+[32m+[m[32m            prefixes = [[m
+[32m+[m[32m                "who is ", "what is ", "tell me about ",[m
+[32m+[m[32m                "search for ", "explain ", "kaun hai ",[m
+[32m+[m[32m                "kya hai ", "ke baare mein "[m
+[32m+[m[32m            ][m
+[32m+[m
+[32m+[m[32m            lower_query = clean_query.lower()[m
+[32m+[m[32m            for prefix in prefixes:[m
+[32m+[m[32m                if lower_query.startswith(prefix):[m
+[32m+[m[32m                    clean_query = clean_query[len(prefix):].strip()[m
+[32m+[m[32m                    break[m
+[32m+[m
+[32m+[m[32m            base_url = f"https://{language}.wikipedia.org/w/api.php"[m
+[32m+[m
+[32m+[m[32m            def fetch(params):[m
+[32m+[m[32m                url = base_url + "?" + urllib.parse.urlencode(params)[m
+[32m+[m[32m                req = urllib.request.Request([m
+[32m+[m[32m                    url,[m
+[32m+[m[32m                    headers={[m
+[32m+[m[32m                        "User-Agent": "JARVISAssistant/2.2 (personal project)"[m
+[32m+[m[32m                    }[m
+[32m+[m[32m                )[m
+[32m+[m[32m                with urllib.request.urlopen(req, timeout=20) as response:[m
+[32m+[m[32m                    return json.loads(response.read().decode("utf-8"))[m
+[32m+[m
+[32m+[m[32m            context_terms = {[m
+[32m+[m[32m                "tesla": "company electric cars",[m
+[32m+[m[32m                "apple": "technology company",[m
+[32m+[m[32m                "amazon": "technology company",[m
+[32m+[m[32m                "google": "technology company",[m
+[32m+[m[32m                "microsoft": "technology company",[m
+[32m+[m[32m            }[m
+[32m+[m
+[32m+[m[32m            context = context_terms.get(clean_query.lower())[m
+[32m+[m
+[32m+[m[32m            if context:[m
+[32m+[m[32m                search_data = fetch({[m
+[32m+[m[32m                    "action": "query",[m
+[32m+[m[32m                    "list": "search",[m
+[32m+[m[32m                    "srsearch": clean_query + " " + context,[m
+[32m+[m[32m                    "srlimit": 5,[m
+[32m+[m[32m                    "format": "json"[m
+[32m+[m[32m                })[m
+[32m+[m
+[32m+[m[32m                search_results = search_data.get("query", {}).get("search", [])[m
+[32m+[m[32m                preferred = next([m
+[32m+[m[32m                    (item for item in search_results[m
+[32m+[m[32m                     if item.get("title", "").lower() in [[m
+[32m+[m[32m                         "tesla, inc.", "apple inc.",[m
+[32m+[m[32m                         "amazon (company)", "google",[m
+[32m+[m[32m                         "microsoft"[m
+[32m+[m[32m                     ]),[m
+[32m+[m[32m                    None[m
+[32m+[m[32m                )[m
+[32m+[m
+[32m+[m[32m                if preferred:[m
+[32m+[m[32m                    clean_query = preferred["title"][m
+[32m+[m
+[32m+[m[32m            exact_data = fetch({[m
+[32m+[m[32m                "action": "query",[m
+[32m+[m[32m                "titles": clean_query,[m
+[32m+[m[32m                "prop": "extracts",[m
+[32m+[m[32m                "exintro": 1,[m
+[32m+[m[32m                "explaintext": 1,[m
+[32m+[m[32m                "exchars": 700,[m
+[32m+[m[32m                "format": "json"[m
+[32m+[m[32m            })[m
+[32m+[m
+[32m+[m[32m            pages = exact_data.get("query", {}).get("pages", {})[m
+[32m+[m[32m            page = next(iter(pages.values()), {})[m
+[32m+[m
+[32m+[m[32m            if "missing" not in page and page.get("extract"):[m
+[32m+[m[32m                results = [page][m
+[32m+[m[32m            else:[m
+[32m+[m[32m                search_data = fetch({[m
+[32m+[m[32m                    "action": "query",[m
+[32m+[m[32m                    "generator": "search",[m
+[32m+[m[32m                    "gsrsearch": clean_query,[m
+[32m+[m[32m                    "gsrlimit": 5,[m
+[32m+[m[32m                    "prop": "extracts",[m
+[32m+[m[32m                    "exintro": 1,[m
+[32m+[m[32m                    "explaintext": 1,[m
+[32m+[m[32m                    "exchars": 700,[m
+[32m+[m[32m                    "format": "json"[m
+[32m+[m[32m                })[m
+[32m+[m
+[32m+[m[32m                pages = search_data.get("query", {}).get("pages", {})[m
+[32m+[m[32m                if not pages:[m
+[32m+[m[32m                    return "Sir, is topic par koi result nahi mila."[m
+[32m+[m
+[32m+[m[32m                words = set(clean_query.lower().split())[m
+[32m+[m
+[32m+[m[32m                def score(p):[m
+[32m+[m[32m                    title = p.get("title", "").lower()[m
+[32m+[m[32m                    title_words = set(title.split())[m
+[32m+[m[32m                    value = len(words & title_words) * 10[m
+[32m+[m
+[32m+[m[32m                    if title == clean_query.lower():[m
+[32m+[m[32m                        value += 100[m
+[32m+[m[32m                    elif title.startswith(clean_query.lower()):[m
+[32m+[m[32m                        value += 40[m
+[32m+[m
+[32m+[m[32m                    if title.startswith("views of "):[m
+[32m+[m[32m                        value -= 30[m
+[32m+[m
+[32m+[m[32m                    if title.startswith("list of "):[m
+[32m+[m[32m                        value -= 20[m
+[32m+[m
+[32m+[m[32m                    return value[m
+[32m+[m
+[32m+[m[32m                results = sorted([m
+[32m+[m[32m                    pages.values(),[m
+[32m+[m[32m                    key=score,[m
+[32m+[m[32m                    reverse=True[m
+[32m+[m[32m                )[m
+[32m+[m
+[32m+[m[32m            page = results[0][m
+[32m+[m[32m            title = page.get("title", "Unknown")[m
+[32m+[m[32m            extract = page.get("extract", "")[m
+[32m+[m
+[32m+[m[32m            link = ([m
+[32m+[m[32m                f"https://{language}.wikipedia.org/wiki/"[m
+[32m+[m[32m                + urllib.parse.quote(title.replace(" ", "_"))[m
+[32m+[m[32m            )[m
+[32m+[m
+[32m+[m[32m            return ([m
+[32m+[m[32m                "JARVIS Knowledge Result:\n"[m
+[32m+[m[32m                + title + "\n\n"[m
+[32m+[m[32m                + extract[:700] + "\n\n"[m
+[32m+[m[32m                + "Source: " + link[m
+[32m+[m[32m            )[m
+[32m+[m
+[32m+[m[32m        except Exception as e:[m
+[32m+[m[32m            return "Search Error: " + str(e)[m
+[32m+[m
+     def process(self, command):[m
+         text = command.strip().lower()[m
+ [m
+         if not text:[m
+             return "Boliye sir, main sun raha hoon."[m
+ [m
+[31m-        if any(x in text for x in ["hello", "hi", "hey", "namaste"]):[m
+[31m-            return "Namaste sir! JARVIS aapki seva mein hazir hai."[m
+[32m+[m[32m        if any(x in text for x in [[m
+[32m+[m[32m            "hello", "hi", "hey", "namaste"[m
+[32m+[m[32m        ]):[m
+[32m+[m[32m            return "Namaste sir! JARVIS 2.1 aapki seva mein hazir hai."[m
+ [m
+         if "jarvis" in text:[m
+[31m-            return "Ji sir, main online hoon."[m
+[32m+[m[32m            return "Ji sir, JARVIS 2.1 online hai."[m
+ [m
+         if "time" in text or "samay" in text:[m
+             now = datetime.datetime.now()[m
+[36m@@ -77,40 +224,53 @@[m [mclass Jarvis:[m
+             today = datetime.datetime.now()[m
+             return "Aaj ki tarikh hai " + today.strftime("%d-%m-%Y")[m
+ [m
+[31m-        if any(x in text for x in ["tumhara naam", "your name"]):[m
+[32m+[m[32m        if any(x in text for x in [[m
+[32m+[m[32m            "tumhara naam", "your name"[m
+[32m+[m[32m        ]):[m
+             return "Mera naam JARVIS hai."[m
+ [m
+[31m-        if any(x in text for x in ["kaise ho", "how are you"]):[m
+[32m+[m[32m        if any(x in text for x in [[m
+[32m+[m[32m            "kaise ho", "how are you"[m
+[32m+[m[32m        ]):[m
+             return "Main bilkul theek hoon sir. Aap bataiye?"[m
+ [m
+[31m-        if any(x in text for x in ["thank you", "thanks", "dhanyawad"]):[m
+[32m+[m[32m        if any(x in text for x in [[m
+[32m+[m[32m            "thank you", "thanks", "dhanyawad"[m
+[32m+[m[32m        ]):[m
+             return "Aapka swagat hai sir."[m
+ [m
+[31m-        if any(x in text for x in ["band ho jao", "shutdown", "exit"]):[m
+[32m+[m[32m        if any(x in text for x in [[m
+[32m+[m[32m            "band ho jao", "shutdown", "exit"[m
+[32m+[m[32m        ]):[m
+             return "Sir, main abhi website par online rahunga."[m
+ [m
+         if "help" in text or "madad" in text:[m
+             return ([m
+                 "Sir, main time, date, calculation aur "[m
+[31m-                "basic commands mein madad kar sakta hoon."[m
+[32m+[m[32m                "Wikipedia internet search mein madad kar sakta hoon."[m
+             )[m
+ [m
+[31m-        if any(x in text for x in ["kitna hota hai", "calculate", "plus", "multiply"]):[m
+[31m-            result = self.calculate(text)[m
+[31m-            if result is not None:[m
+[31m-                return f"Sir, iska jawab hai {result}"[m
+[31m-[m
+[31m-        # Direct mathematical expressions[m
+         result = self.calculate(text)[m
+[32m+[m
+         if result is not None:[m
+             return f"Sir, jawab hai {result}"[m
+ [m
+[31m-        return ([m
+[31m-            "Sir, maine aapki baat suni: "[m
+[31m-            + command[m
+[31m-            + ". Is command ke liye mujhe abhi aur training chahiye."[m
+[32m+[m[32m        query = re.sub([m
+[32m+[m[32m            r"^(search|google|find|internet par|search karo|dhundo)\s*",[m
+[32m+[m[32m            "",[m
+[32m+[m[32m            command.strip(),[m
+[32m+[m[32m            flags=re.IGNORECASE[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m        query = re.sub([m
+[32m+[m[32m            r"\s*(kya hai|kaun hai|kaun hain|kya hain|ke baare mein batao|bataiye)\s*[?।.!]*$",[m
+[32m+[m[32m            "",[m
+[32m+[m[32m            query,[m
+[32m+[m[32m            flags=re.IGNORECASE[m
+         )[m
+ [m
+[32m+[m[32m        return self.web_search(query.strip())[m
+[32m+[m
+ [m
+ jarvis = Jarvis()[m
+ [m
+[36m@@ -120,10 +280,12 @@[m [mdef ask_jarvis(command):[m
+ [m
+ [m
+ if __name__ == "__main__":[m
+[31m-    print("JARVIS Started")[m
+[32m+[m[32m    print("JARVIS 2.1 Started")[m
+[32m+[m
+     while True:[m
+         command = input("You: ")[m
+[32m+[m
+         if command.lower() in ["quit", "exit"]:[m
+             break[m
+[31m-        print("JARVIS:", ask_jarvis(command))[m
+ [m
+[32m+[m[32m        print("JARVIS:", ask_jarvis(command))[m

@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+body {
+  margin:0;
+  background:#101820;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+header {
+  background:#172b3a;
+  padding:22px;
+  font-size:25px;
+  color:#39c5ff;
+}
+.page { padding:25px; }
+.circle {
+  width:125px;
+  height:125px;
+  border:4px solid #28baff;
+  border-radius:50%;
+  margin:35px auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:35px;
+  box-shadow:0 0 20px #168bff;
+}
+button {
+  background:#168bff;
+  color:white;
+  border:0;
+  padding:14px 22px;
+  margin:10px;
+  border-radius:10px;
+  font-size:16px;
+}
+input {
+  padding:14px;
+  width:85%;
+  border-radius:8px;
+  border:0;
+  margin:12px 0;
+}
+#inside { display:none; }
+#answer { margin:20px; }
+</style>
+</head>
+<body>
+
+<header>JARVIS AI</header>
+
+<div id="home" class="page">
+  <h2>Welcome Imran</h2>
+  <p>Personal AI Assistant</p>
+
+  <div class="circle">J</div>
+
+  <p>● SYSTEM ONLINE</p>
+
+  <input id="command" placeholder="Type your command">
+
+  <br>
+  <button onclick="send()">SEND COMMAND</button>
+  <button onclick="playVoice()">VOICE MP3</button>
+  <button onclick="openPage()">OPEN JARVIS</button>
+
+  <p id="answer">Waiting for command...</p>
+</div>
+
+<div id="inside" class="page">
+  <h2>JARVIS Control Panel</h2>
+  <p>Welcome to your assistant</p>
+
+  <button onclick="document.getElementById('command').value='Hello';send()">Hello</button>
+  <button onclick="playVoice()">Play Voice</button>
+
+  <br>
+  <button onclick="goHome()">HOME</button>
+</div>
+
+<script>
+function openPage() {
+  document.getElementById("home").style.display="none";
+  document.getElementById("inside").style.display="block";
+}
+
+function goHome() {
+  document.getElementById("inside").style.display="none";
+  document.getElementById("home").style.display="block";
+}
+
+function playVoice() {
+  let audio = new Audio("voice.mp3");
+  audio.play();
+}
+
+async function send() {
+  let c=document.getElementById("command").value;
+  if(!c.trim()) return;
+
+  document.getElementById("answer").innerText="Thinking...";
+
+  try {
+    let r=await fetch("http://127.0.0.1:8001/command",{
+      method:"POST",
+      headers:{"Content-Type":"text/plain"},
+      body:JSON.stringify({command:c})
+    });
+
+    let d=await r.json();
+    document.getElementById("answer").innerText=d.reply;
+  } catch(e) {
+    document.getElementById("answer").innerText="Connection Error!";
+  }
+}
+</script>
+</body>
+</html>
+
