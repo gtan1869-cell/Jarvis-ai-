@@ -114,7 +114,7 @@ def video_status(request_id):
     if not re.fullmatch(r"[a-fA-F0-9-]{20,60}", request_id):
         return jsonify({"error": "Invalid request ID."}), 400
 
-    base = FAL_QUEUE.rsplit("/", 1)[0]
+    base = FAL_QUEUE
     try:
         status_data = fal_api(
             base + "/requests/" + request_id + "/status"
