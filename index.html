@@ -880,5 +880,32 @@ initialize();
 })();
 </script>
 
-</body>
+
+<script id="JARVIS_PLUS_BUTTON_FIX_V1">
+(function () {
+  const plus = document.getElementById("plusBtn");
+  const modal = document.getElementById("vgModal");
+  const close = document.getElementById("vgClose");
+
+  if (!plus || !modal || !close) {
+    console.error("JARVIS plus button elements missing.");
+    return;
+  }
+
+  plus.addEventListener("click", function () {
+    modal.style.display = "flex";
+  });
+
+  close.addEventListener("click", function () {
+    modal.style.display = "none";
+  });
+
+  modal.addEventListener("click", function (event) {
+    if (event.target === modal) {
+      modal.style.display = "none";
+    }
+  });
+})();
+</script>
+\n</body>
 </html>
