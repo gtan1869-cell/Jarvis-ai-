@@ -263,10 +263,9 @@ const SUPABASE_KEY = "sb_publishable_YrOy9RecAnJEvLUbHma4dA_cjk-zmSP";
 const ADMIN_EMAIL = "gtan1869@gmail.com";
 const API_URL = "https://jarvis-ai-backbend.onrender.com/command";
 
-const supabaseClient = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const supabaseClient = window.supabase
+ ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+ : null;
 
 let currentUser = null;
 let currentRole = "free";
@@ -314,17 +313,30 @@ async function loginWithGoogle(){
 }
 
 async function loginWithGitHub(){
- $("loginBtn").disabled = true;
- $("loginMessage").innerText = "Connecting to GitHub...";
+ const btn = $("loginBtn");
+ const msg = $("loginMessage");
 
- const {error} = await supabaseClient.auth.signInWithOAuth({
-  provider:"github",
-  options:{redirectTo:window.location.origin}
- });
+ btn.disabled = true;
+ msg.innerText = "Connecting to GitHub...";
 
- if(error){
-  $("loginMessage").innerText = "Login error: " + error.message;
-  $("loginBtn").disabled = false;
+ try {
+  if (!supabaseClient) {
+   throw new Error("Supabase client not initialized. Check internet/CDN.");
+  }
+
+  const { data, error } = await supabaseClient.auth.signInWithOAuth({
+   provider: "github",
+   options: { redirectTo: window.location.origin }
+  });
+
+  if (error) throw error;
+  if (!data || !data.url) {
+   throw new Error("GitHub login URL was not generated.");
+  }
+ } catch (error) {
+  console.error("GitHub login failed:", error);
+  msg.innerText = "GitHub login error: " + error.message;
+  btn.disabled = false;
  }
 }
 
@@ -606,6 +618,10 @@ $("command").addEventListener("keydown",event=>{
 
 // Restore existing login after refresh and handle OAuth return.
 async function initialize(){
+ if (!supabaseClient) {
+  $("loginMessage").innerText = "Supabase could not load. Check internet connection.";
+  return;
+ }
  const {data,error}=await supabaseClient.auth.getSession();
  if(error){
   $("loginMessage").innerText=error.message;
@@ -618,6 +634,7 @@ async function initialize(){
  }
 }
 
+if (supabaseClient) {
 supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_IN" && session?.user){
   setTimeout(()=>loadProfile(session.user),0);
@@ -628,6 +645,9 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   showOnly("loginSection");
  }
 });
+}
+initialize();
+</script>
 <style>
   #plusBtn {
     position: fixed; bottom: 24px; right: 24px;
@@ -666,54 +686,5 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   </div>
 </div>
 
-<script>
-const modal = document.getElementById("vgModal");
-document.getElementById("plusBtn").onclick = () => modal.style.display = "flex";
-document.getElementById("vgClose").onclick = () => modal.style.display = "none";
-modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
-
-const API = "https://aapka-worker.workers.dev"; // apna worker URL yahan daalo
-const btn = document.getElementById("genBtn");
-const statusEl = document.getElementById("status");
-const video = document.getElementById("result");
-
-btn.onclick = async () => {
-  const prompt = document.getElementById("prompt").value.trim();
-  if (!prompt) return;
-
-  btn.disabled = true;
-  video.style.display = "none";
-  statusEl.textContent = "Video ban rahi hai...";
-
-  try {
-    const res = await fetch(API + "/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt })
-    });
-    const { job_id } = await res.json();
-
-    const timer = setInterval(async () => {
-      const s = await (await fetch(API + "/status/" + job_id)).json();
-      if (s.status === "done") {
-        clearInterval(timer);
-        video.src = s.video_url;
-        video.style.display = "block";
-        statusEl.textContent = "";
-        btn.disabled = false;
-      } else if (s.status === "failed") {
-        clearInterval(timer);
-        statusEl.textContent = "Error aaya, dobara try karo.";
-        btn.disabled = false;
-      }
-    }, 5000);
-  } catch (e) {
-    statusEl.textContent = "Error aaya, dobara try karo.";
-    btn.disabled = false;
-  }
-};
-</script>
-initialize();
-</script>
 </body>
 </html>
