@@ -748,5 +748,137 @@ initialize();
 })();
 </script>
 
+
+<script id="JARVIS_FAL_VIDEO_V1">
+(function () {
+  const promptEl = document.getElementById("prompt");
+  const button = document.getElementById("genBtn");
+  const statusEl = document.getElementById("status");
+  const videoEl = document.getElementById("result");
+
+  if (!promptEl || !button || !statusEl || !videoEl) {
+    console.error("JARVIS video elements nahi mile.");
+    return;
+  }
+
+  let busy = false;
+
+  function showStatus(message) {
+    statusEl.textContent = message;
+  }
+
+  async function api(url, options) {
+    const response = await fetch(url, options || {});
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server error: " + response.status);
+    }
+    return data;
+  }
+
+  button.addEventListener("click", async function () {
+    if (busy) return;
+
+    const prompt = promptEl.value.trim();
+    if (prompt.length < 5) {
+      showStatus("Pehle video ka description likhein.");
+      return;
+    }
+
+    if (prompt.length > 1500) {
+      showStatus("Description 1500 characters se chhota rakhein.");
+      return;
+    }
+
+    busy = true;
+    button.disabled = true;
+    button.textContent = "Submitting...";
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    videoEl.style.display = "none";
+
+    const oldDownload = document.getElementById("jarvisVideoDownload");
+    if (oldDownload) oldDownload.remove();
+
+    try {
+      showStatus("JARVIS: Video request bhej raha hai...");
+
+      const submitted = await api("/video/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({prompt: prompt})
+      });
+
+      const requestId = submitted.request_id;
+      if (!requestId) throw new Error("Video request ID nahi mila.");
+
+      showStatus("Video queue mein hai. JARVIS processing kar raha hai...");
+
+      let completed = false;
+
+      for (let i = 0; i < 90; i++) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+
+        const state = await api(
+          "/video/status/" + encodeURIComponent(requestId)
+        );
+
+        if (state.status === "COMPLETED" && state.video_url) {
+          videoEl.src = state.video_url;
+          videoEl.style.display = "block";
+          videoEl.load();
+
+          const download = document.createElement("a");
+          download.id = "jarvisVideoDownload";
+          download.href = state.video_url;
+          download.target = "_blank";
+          download.rel = "noopener";
+          download.download = "jarvis-ai-video.mp4";
+          download.textContent = "Download Video";
+          download.style.display = "inline-block";
+          download.style.marginTop = "12px";
+          download.style.padding = "10px 16px";
+          download.style.borderRadius = "8px";
+          download.style.background = "#6557e8";
+          download.style.color = "#fff";
+          download.style.textDecoration = "none";
+
+          videoEl.insertAdjacentElement("afterend", download);
+          showStatus("Video taiyar hai! Play karke dekhein.");
+          completed = true;
+          break;
+        }
+
+        if (state.status === "FAILED") {
+          throw new Error(state.error || "Video generation fail ho gayi.");
+        }
+
+        if (state.status === "IN_QUEUE") {
+          showStatus("Queue mein hai. Position: " +
+            (state.queue_position ?? "checking"));
+        } else if (state.status === "IN_PROGRESS") {
+          showStatus("Video ban raha hai... kripya intezar karein.");
+        } else {
+          showStatus("Video status: " + (state.status || "checking"));
+        }
+      }
+
+      if (!completed) {
+        showStatus("Video abhi process ho raha ho sakta hai. Thodi der baad dobara check karein.");
+      }
+
+    } catch (error) {
+      console.error("JARVIS video error:", error);
+      showStatus("Error: " + error.message);
+    } finally {
+      busy = false;
+      button.disabled = false;
+      button.textContent = "Generate Video";
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
