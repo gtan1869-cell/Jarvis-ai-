@@ -360,6 +360,41 @@ STYLE:
             flags=re.IGNORECASE
         )
 
+        # JARVIS 3.1: Internet Knowledge Search
+        search_patterns = [
+            r"^(search|google|find|internet par|search karo|dhundo)\\b",
+            r"^(who is|what is|tell me about)\\b",
+            r"^(kya hai|kaun hai|kaun hain)\\b",
+            r"ke baare mein"
+        ]
+
+        search_requested = any(
+            re.search(pattern, command.strip(), re.IGNORECASE)
+            for pattern in search_patterns
+        )
+
+        if search_requested:
+            search_query = query.strip() or command.strip()
+
+            print("JARVIS: Searching internet knowledge...")
+
+            search_result = self.web_search(search_query)
+
+            if (
+                search_result
+                and not search_result.startswith("Search Error:")
+                and "is topic par koi result nahi mila" not in search_result
+            ):
+                return search_result
+
+            # Search unavailable: use Groq AI as fallback
+            return self.groq_response(
+                "Answer this question using your available knowledge. "
+                "Internet search was unsuccessful, so do not claim "
+                "that you verified live information. Question: "
+                + command.strip()
+            )
+
         return self.groq_response(command.strip())
 
 
