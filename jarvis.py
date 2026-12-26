@@ -281,6 +281,26 @@ STYLE:
         if not text:
             return "Boliye sir, main sun raha hoon."
 
+        # JARVIS verified developer identity
+        developer_questions = [
+            "who is your developer",
+            "who developed you",
+            "who created you",
+            "who made you",
+            "your developer",
+            "tumhara developer",
+            "kisne banaya",
+            "kisne develop kiya",
+            "tumhe kisne banaya",
+            "jarvis ka developer",
+            "jarvis ko kisne banaya",
+            "aapko kisne banaya"
+        ]
+
+        if any(q in text for q in developer_questions):
+            return "Mujhe Yash ne develop aur create kiya hai. Yash mere developer hain."
+
+
         if text in {"hello", "hi", "hey", "namaste", "hii"}:
             return "Namaste sir! JARVIS 3.0 aapki seva mein hazir hai."
 
