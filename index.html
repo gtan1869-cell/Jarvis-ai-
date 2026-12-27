@@ -58,12 +58,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
  gap:16px;padding:18px 8px;flex-wrap:wrap;
 }
 #robotCat{
- width:260px;height:310px;display:inline-block;flex:0 0 260px;
+ font-size:76px;display:inline-block;
  filter:drop-shadow(0 0 15px #00eaff);
  animation:catFloat 2s ease-in-out infinite;
 }
-#jarvisCatCanvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
-#jarvisCatCanvas:active{cursor:grabbing}
 #catStage.thinking #robotCat{
  animation:catThink .45s ease-in-out infinite alternate;
 }
@@ -162,6 +160,45 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 #jarvisStartupLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 #jarvisStartupLoader{transition:opacity .65s ease,visibility .65s ease}
+</style>
+
+
+<style id="JARVIS_FULLSCREEN_CAT_LAYOUT_V1">
+/* Full-screen JARVIS character view: preserve all existing controls and features */
+#inside{position:fixed!important;inset:0!important;z-index:50;width:100vw;height:100dvh;overflow:hidden!important;background:
+ radial-gradient(ellipse at 50% 28%,rgba(16,95,105,.42),transparent 48%),
+ radial-gradient(ellipse at 50% 100%,#10283b 0%,#07111f 65%,#030811 100%);padding:0!important;margin:0!important}
+#inside>.status{position:absolute;top: max(10px,env(safe-area-inset-top));left:0;right:0;z-index:8;margin:0;font-size:11px}
+#inside>.card{position:absolute;inset:0!important;width:100%;height:100%;max-width:none;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden}
+#inside>.card>h2{position:absolute;top:32px;left:0;right:0;z-index:8;margin:0;font-size:clamp(17px,4vw,23px);text-shadow:0 2px 12px #000}
+#catStage{position:absolute!important;inset:62px 0 205px!important;display:block!important;padding:0!important;margin:0!important;overflow:hidden;gap:0!important}
+#robotCat{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(100vw,620px)!important;height:100%!important;max-height:calc(100dvh - 270px)!important;min-height:260px;flex:none!important;filter:drop-shadow(0 16px 30px rgba(0,0,0,.65))!important}
+#jarvisCatCanvas{width:100%!important;height:100%!important;display:block!important}
+#catStatus{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;z-index:5;text-align:center;background:rgba(5,20,31,.72);backdrop-filter:blur(8px);border-color:rgba(0,234,255,.55);font-size:13px}
+#inside #command{position:absolute;z-index:12;left:12px;right:76px;bottom:calc(125px + env(safe-area-inset-bottom));width:calc(100% - 88px);margin:0;height:48px;padding:12px 15px;border-radius:24px;background:rgba(4,18,30,.94)}
+#inside .card>.button-row:first-of-type{position:absolute;z-index:12;left:8px;right:76px;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;flex-wrap:nowrap;gap:5px}
+#inside .card>.button-row:first-of-type button{flex:1;min-width:0;margin:0;padding:12px 7px;font-size:12px}
+#inside #loader{position:absolute;z-index:12;left:10px;right:10px;bottom:calc(57px + env(safe-area-inset-bottom));padding:4px;margin:0;background:rgba(3,12,22,.75);border-radius:10px}
+#inside #answer{position:absolute;z-index:11;left:10px;right:10px;bottom:calc(174px + env(safe-area-inset-bottom));max-height:90px;min-height:0;margin:0;padding:9px 12px;background:rgba(4,15,26,.78);backdrop-filter:blur(8px);font-size:12px}
+#inside #toast{position:absolute;z-index:12;bottom:calc(52px + env(safe-area-inset-bottom));left:0;right:0;margin:0;font-size:11px}
+#inside .card>.button-row:nth-of-type(2){position:absolute;z-index:12;left:8px;right:76px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:nowrap;gap:4px}
+#inside .card>.button-row:nth-of-type(2) button{flex:1;min-width:0;margin:0;padding:9px 4px;font-size:10px}
+#inside #history{position:absolute;z-index:10;left:10px;right:10px;top:65px;max-height:22%;overflow:auto;pointer-events:auto}
+#inside #history:empty{display:none}
+#plusBtn{position:fixed!important;right:14px!important;bottom:calc(116px + env(safe-area-inset-bottom))!important;width:52px!important;height:52px!important;z-index:1001!important}
+#vgModal{z-index:1002!important}
+body:has(#inside[style*="block"]){overflow:hidden}
+@media(max-width:480px){
+ #catStage{inset:58px 0 200px!important}
+ #robotCat{width:100vw!important;height:100%!important;max-height:calc(100dvh - 250px)!important}
+ #inside #answer{max-height:76px}
+}
+@media(min-width:700px){
+ #robotCat{width:min(62vw,620px)!important}
+ #inside #command{left:calc(50% - 290px);right:auto;width:520px}
+ #inside .card>.button-row:first-of-type,#inside .card>.button-row:nth-of-type(2){left:calc(50% - 290px);right:auto;width:520px}
+ #inside #answer{left:calc(50% - 290px);right:auto;width:520px}
+}
 </style>
 
 </head>
@@ -638,19 +675,16 @@ async function send(){
 
   lastAnswer=String(data.response);
   $("answer").innerText=lastAnswer;
-  $("catStatus").innerText=lastAnswer;
   addHistory(command,lastAnswer);
   input.value="";
  }catch(error){
   $("answer").innerText=error.name==="AbortError"
    ?"Request timed out. Sir, dobara try karein."
    :"Connection error: "+error.message;
-  $("catStatus").innerText=$("answer").innerText;
  }finally{
   busy=false;
   $("sendBtn").disabled=false;
   $("loader").style.display="none";
-  $("catStage").classList.remove("thinking");
  }
 }
 
@@ -676,7 +710,6 @@ function startVoice(){
 function stopVoice(){
  if(recognition){recognition.stop();recognition=null}
  if("speechSynthesis" in window)speechSynthesis.cancel();
- if(window.jarvis3DSetTalking) window.jarvis3DSetTalking(false);
 }
 
 function speakAnswer(){
@@ -687,9 +720,6 @@ function speakAnswer(){
  speech.lang="hi-IN";
  speech.rate=1;
  speech.pitch=1;
- speech.onstart=()=>window.jarvis3DSetTalking?.(true);
- speech.onend=()=>window.jarvis3DSetTalking?.(false);
- speech.onerror=()=>window.jarvis3DSetTalking?.(false);
  speechSynthesis.speak(speech);
  showToast("JARVIS is speaking...");
 }
@@ -948,108 +978,114 @@ initialize();
 </script>
 \n
 <script type="module" id="JARVIS_3D_CAT">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-const T=THREE,c=document.getElementById('jarvisCatCanvas');
-let talking=false,ry=0,drag=null;
-window.jarvis3DSetTalking=(value)=>{talking=!!value};
-const R=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true}),S=new T.Scene(),C=new T.PerspectiveCamera(32,1,.1,100),cat=new T.Group();
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));C.position.set(0,.4,11.5);S.add(cat,new T.HemisphereLight(0xffffff,0xb08858,.85));
-const sun=new T.DirectionalLight(0xfff0d8,.55);sun.position.set(3,4,6);S.add(sun);
-const M=col=>new T.MeshStandardMaterial({color:col,roughness:.85});
-const orange=M(0xee8f32),dark=M(0xc4661a),cream=M(0xfff0dc),pink=M(0xf08a80),green=M(0x127a3a),black=M(0x1d1d20),white=M(0xf7f7f4),eye=M(0x6b7a12),pupil=new T.MeshBasicMaterial({color:0x120c05}),shine=new T.MeshBasicMaterial({color:0xffffff});
-function add(g,m,p,s,par=cat){const o=new T.Mesh(g,m);o.position.set(...p);if(s)o.scale.set(...s);par.add(o);return o}
-const ball=new T.SphereGeometry(1,40,30),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,28);
-const head=new T.Group();head.position.y=1.35;cat.add(head);
-add(ball,orange,[0,0,0],[1.35,1.15,1.1],head);
-for(const d of[-1,1]){
-add(new T.ConeGeometry(.5,1,32),orange,[d*.85,1.05,0],[1,1,.55],head).rotation.z=-d*.45;
-add(new T.ConeGeometry(.32,.7,32),pink,[d*.85,1.02,.2],[1,1,.3],head).rotation.z=-d*.45;
-add(ball,cream,[d*.28,-.42,.88],[.45,.32,.32],head);
-for(let i=0;i<3;i++){add(cyl(.006,.006,1),white,[d*1.25,-.3-i*.13,.95],null,head).rotation.z=Math.PI/2+d*(i-1)*.15}
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+const canvas=document.getElementById("jarvisCatCanvas");
+const stage=document.getElementById("catStage");
+
+if(canvas && stage){
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(35,1,.1,100);
+ camera.position.set(0,1.4,7);
+ camera.lookAt(0,1.6,0);
+
+ const renderer=new THREE.WebGLRenderer({
+  canvas,alpha:true,antialias:true
+ });
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+ scene.add(new THREE.HemisphereLight(0xffffff,0x553322,2));
+ const light=new THREE.DirectionalLight(0xffffff,3);
+ light.position.set(-3,5,6);
+ scene.add(light);
+
+ const mat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.75});
+ const orange=mat(0xe98232), green=mat(0x159447);
+ const black=mat(0x171d25), white=mat(0xffffff);
+ const dark=mat(0x171018), pink=mat(0xf28b91);
+
+ const cat=new THREE.Group(); scene.add(cat);
+
+ function ball(parent,m,x,y,z,a,b,c){
+  const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),m);
+  o.position.set(x,y,z); o.scale.set(a,b,c);
+  parent.add(o); return o;
+ }
+ function rod(parent,m,x,y,z,a,b,h){
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,24),m);
+  o.position.set(x,y,z); parent.add(o); return o;
+ }
+
+ // Legs and shoes
+ rod(cat,black,-.2,.48,0,.16,.17,.75);
+ rod(cat,black,.2,.48,0,.16,.17,.75);
+ ball(cat,black,-.2,.12,.08,.22,.13,.34);
+ ball(cat,black,.2,.12,.08,.22,.13,.34);
+
+ // Green shirt
+ rod(cat,green,0,1.43,0,.43,.53,1.05);
+
+ // Arms
+ const arm=rod(cat,orange,.56,1.43,0,.14,.13,.83);
+ arm.rotation.z=.23;
+ rod(cat,orange,-.56,1.43,0,.14,.13,.83);
+ ball(cat,orange,.62,1,.03,.16,.16,.16);
+
+ // Head
+ const head=new THREE.Group();
+ head.position.y=2.35; cat.add(head);
+ ball(head,orange,0,.28,0,.69,.66,.58);
+
+ for(const x of [-.44,.44]){
+  const ear=new THREE.Mesh(new THREE.ConeGeometry(.23,.58,4),orange);
+  ear.position.set(x,.91,0); head.add(ear);
+  ball(head,pink,x,.78,.17,.105,.24,.055);
+ }
+
+ const eyes=[];
+ for(const x of [-.25,.25]){
+  const eye=ball(head,white,x,.36,.49,.17,.21,.075);
+  eyes.push(eye);
+  ball(head,dark,x,.36,.555,.085,.12,.035);
+  ball(head,white,x-.025,.405,.59,.035,.04,.018);
+ }
+ ball(head,pink,0,.08,.59,.075,.055,.045);
+ ball(head,dark,0,-.055,.57,.045,.09,.025);
+
+ // Curved tail
+ const curve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0,.65,-.15),
+  new THREE.Vector3(.65,.8,-.3),
+  new THREE.Vector3(.85,1.25,-.3),
+  new THREE.Vector3(.62,1.55,-.25)
+ ]);
+ cat.add(new THREE.Mesh(new THREE.TubeGeometry(curve,24,.09,10,false),orange));
+
+ function resize(){
+  const w=canvas.clientWidth||250,h=canvas.clientHeight||290;
+  renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+ }
+ resize();
+ if(window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+
+ const clock=new THREE.Clock();
+ function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  const thinking=stage.classList.contains("thinking");
+  cat.position.y=Math.sin(t*2)*.05;
+  head.rotation.y=Math.sin(t)*.12;
+  head.rotation.z=thinking?Math.sin(t*9)*.12:Math.sin(t*1.5)*.025;
+  arm.rotation.z=.23+(window.speechSynthesis?.speaking?Math.sin(t*9)*.16:0);
+  const blink=Math.sin(t*1.25)>.992;
+  eyes.forEach(e=>e.scale.y=blink?.025:.21);
+  renderer.render(scene,camera);
+ }
+ animate();
 }
-for(let i=-1;i<2;i++)add(ball,dark,[i*.25,.9,.64],[.07,.3,.15],head).rotation.x=-.75;
-const eyes=[-1,1].map(d=>{const g=new T.Group();g.position.set(d*.5,.08,.96);head.add(g);
-add(ball,white,[0,0,0],[.34,.37,.18],g);add(ball,eye,[0,0,.09],[.28,.31,.12],g);add(ball,pupil,[0,0,.17],[.19,.22,.07],g);add(ball,shine,[.08,.1,.24],[.06,.06,.03],g);return g});
-add(ball,pink,[0,-.25,1.2],[.14,.1,.09],head);
-const mouth=new T.Group();mouth.position.set(0,-.66,.98);head.add(mouth);
-add(ball,M(0x5a1614),[0,0,0],[.3,.24,.14],mouth);add(ball,pink,[0,-.09,.09],[.19,.1,.08],mouth);
-const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#fff';x.strokeStyle='#fff';x.lineWidth=9;x.textAlign='center';
-x.strokeRect(78,40,100,75);x.fillRect(101,65,14,14);x.fillRect(141,65,14,14);x.fillRect(124,16,8,24);x.font='bold 62px sans-serif';x.fillText('JARVIS',128,180);x.font='22px sans-serif';x.fillText('Your AI Assistant',128,215);
-add(cyl(.62,.82,1.55),green,[0,-.4,0]);
-add(new T.CylinderGeometry(.66,.83,1.4,28,1,true,-.8,1.6),new T.MeshStandardMaterial({map:new T.CanvasTexture(cv),transparent:true}),[0,-.38,.015]);
-add(cyl(.81,.76,.45),black,[0,-1.35,0]);
-for(const d of[-1,1]){add(cyl(.36,.3,1.35),black,[d*.42,-2.05,0]);add(ball,black,[d*.72,-1.9,.1],[.14,.3,.24]);
-add(ball,white,[d*.45,-2.85,.2],[.42,.27,.62]);add(ball,green,[d*.84,-2.85,.2],[.05,.1,.35])}
-function arm(d){const g=new T.Group();g.position.set(d*.68,.1,0);cat.add(g);add(cyl(.3,.27,.55),green,[0,-.22,0],null,g);add(cyl(.22,.2,1),orange,[0,-.85,0],null,g);
-add(ball,cream,[0,-1.45,0],[.33,.36,.25],g);add(ball,pink,[0,-1.5,.23],[.14,.12,.06],g);
-for(let i=-1;i<2;i++)add(ball,pink,[i*.17,-1.67+(i?0:-.05),.2],[.07,.08,.05],g);return g}
-const wave=arm(-1),rest=arm(1);rest.rotation.z=.3;
-const tail=new T.CatmullRomCurve3([[0,-1.3,-.6],[1.1,-2,-.8],[1.9,-1.7,-.5],[2,-.8,-.4]].map(p=>new T.Vector3(...p)));
-add(new T.TubeGeometry(tail,30,.23,16),orange,[0,0,0]);add(ball,cream,[2,-.8,-.4],[.27,.32,.27]);
-add(new T.SphereGeometry(1,36,20,0,Math.PI*2,0,Math.PI/2),green,[0,.86,0],[.8,.65,.86],head);
-add(new T.CylinderGeometry(.66,.66,.07,32,1,false,-Math.PI/2,Math.PI),green,[0,.9,.6],[1,1,.85],head).rotation.x=.1;
-add(ball,white,[0,1.51,0],[.09,.06,.09],head);
-function label(t,w,h,p,par,rx){const k=document.createElement('canvas');k.width=256;k.height=96;const y=k.getContext('2d');y.fillStyle='#fff';y.font='bold 60px sans-serif';y.textAlign='center';y.textBaseline='middle';y.fillText(t,128,48);const o=add(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(k),transparent:true}),p,null,par);o.rotation.x=rx||0;return o}
-label('JARVIS',.75,.28,[0,1.19,.88],head,-.55);
-add(new T.TorusGeometry(.63,.06,10,40),green,[0,.36,0]).rotation.x=Math.PI/2;
-for(const d of[-1,1]){add(ball,black,[d*.55,-1.62,.6],[.22,.25,.14]);add(ball,black,[d*.55,-1.45,.68],[.24,.08,.1]);
-for(let i=0;i<3;i++)add(cyl(.02,.02,.38),M(0xd8d8d2),[d*.45,-2.6-i*.02,.42+i*.12]).rotation.z=Math.PI/2;
-add(ball,M(0xc9c4b8),[d*.45,-3.05,.2],[.44,.08,.64]);
-add(ball,dark,[d*.5,.55,.92],[.2,.04,.05],head).rotation.z=-d*.15;
-for(let i=0;i<2;i++)add(ball,dark,[d*1.24,.15-i*.25,.4],[.1,.06,.25],head)}
-label('JARVIS',.4,.15,[.55,-1.45,.8]);
-for(const t of[.35,.55,.75]){const r=add(new T.TorusGeometry(.23,.035,8,24),dark,[0,0,0]);r.position.copy(tail.getPointAt(t));r.lookAt(r.position.clone().add(tail.getTangentAt(t)))}
-const sand=M(0xdcb574),stone=M(0xc99b58);
-add(new T.CircleGeometry(14,48),sand,[0,-3.13,-4],null,S).rotation.x=-Math.PI/2;
-for(const[px,pz,s]of[[4,-11,4.5],[-4.5,-13,3.2],[-1.5,-16,2.2]])add(new T.ConeGeometry(s,s*1.3,4),stone,[px,-3.1+s*.65,pz],null,S).rotation.y=.5;
-for(let i=0;i<24;i++)add(new T.DodecahedronGeometry(.07+i%3*.05),stone,[Math.sin(i*7)*4,-3.08,Math.cos(i*5)*2.5-1],null,S);
-for(const d of[-1,1]){add(ball,orange,[d*.72,-.3,.42],[.66,.55,.62],head);add(ball,cream,[d*.66,-.43,.66],[.46,.33,.46],head);add(ball,pink,[d*.82,-.27,1.08],[.16,.09,.04],head)}
-function tex(base,n,draw){const k=document.createElement('canvas');k.width=k.height=n;const y=k.getContext('2d');y.fillStyle=base;y.fillRect(0,0,n,n);draw(y,n);const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
-const strands=tex('#ddd',512,(y,n)=>{for(let i=0;i<9000;i++){const a=Math.random()*n,b=Math.random()*n,v=Math.random()<.5?255:165;y.strokeStyle=`rgba(${v},${v},${v},.6)`;y.beginPath();y.moveTo(a,b);y.lineTo(a+Math.random()*4-2,b+10);y.stroke()}});
-const noise=tex('#000',256,(y,n)=>{y.fillStyle='#fff';for(let i=0;i<9000;i++)y.fillRect(Math.random()*n,Math.random()*n,1.6,1.6)});noise.repeat.set(3,2);
-const weave=tex('#888',128,(y,n)=>{for(let i=0;i<n;i+=3)for(let j=0;j<n;j+=3){const v=90+Math.random()*90;y.fillStyle=`rgb(${v},${v},${v})`;y.fillRect(i,j,2,2)}});weave.repeat.set(5,4);
-for(const m of[green,black]){m.bumpMap=weave;m.bumpScale=.025;m.roughness=1;m.needsUpdate=true}
-for(const m of[orange,cream,dark]){m.map=strands;m.needsUpdate=true}
-const furry=[];cat.traverse(o=>{if(o.isMesh&&[orange,cream,dark].includes(o.material))furry.push(o)});
-const shells=new Map();for(const o of furry){if(!shells.has(o.material))shells.set(o.material,[1,2,3,4].map(i=>new T.MeshStandardMaterial({color:o.material.color.clone().multiplyScalar(.9+i*.035),map:strands,alphaMap:noise,alphaTest:.15+i*.16,roughness:1})));
-const g=o.geometry;g.computeBoundingSphere();shells.get(o.material).forEach((m,i)=>{const s=new T.Mesh(g,m),k=(i+1)*.016;s.scale.set(1+k/Math.max(o.scale.x,.3),1+k/Math.max(o.scale.y,.3),1+k/Math.max(o.scale.z,.3));if(g.type==='TubeGeometry')s.scale.set(1,1,1);o.add(s)})}
-const legs=[-1,1].map(d=>{const g=new T.Group();g.position.set(d*.42,-1.35,0);const own=cat.children.filter(o=>o.isMesh&&o.position.y<-1.4&&o.position.x*d>0);cat.add(g);own.forEach(o=>{o.position.sub(g.position);g.add(o)});return g});
-R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;sun.shadow.mapSize.set(512,512);sun.shadow.bias=-.002;
-Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5});
-S.traverse(o=>{if(o.isMesh&&!o.material.alphaMap&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}});
-const rim=new T.DirectionalLight(0xffc27a,.45);rim.position.set(-5,3,-3);S.add(rim);
-function move(n){const t=n/1000,mode=talking?1+Math.floor(t/2.5)%2:(t%9<4?0:3);
-let L=[-2.45+Math.sin(t*6)*.3,0],Rr=[.3,0];
-if(mode===1){L=[-.9+Math.sin(t*4)*.25,-.8];Rr=[.9-Math.sin(t*4+1)*.25,-.8]}
-if(mode===2){L=[-2.2+Math.sin(t*3)*.2,-.3];Rr=[.35,-.2]}
-if(mode===3){L=[-.3,0];Rr=[.3+Math.sin(t*2)*.05,0]}
-[[wave,L],[rest,Rr]].forEach(([a,v])=>{a.rotation.z+=(v[0]-a.rotation.z)*.08;a.rotation.x+=(v[1]-a.rotation.x)*.08});
-legs.forEach((g,i)=>{const s=Math.max(0,Math.sin(t*3+i*Math.PI))*(talking?.14:.05);g.rotation.x=-s;g.position.y=-1.35+s*.4});
-cat.position.y=Math.abs(Math.sin(t*3))*.035;cat.rotation.z=Math.sin(t*1.5)*.015;head.rotation.x=talking?Math.sin(t*5)*.04:0}
-const thread=M(0xe8e4d8),lime=M(0x0c5a2a),grey=M(0x55555c),metal=new T.MeshStandardMaterial({color:0xd9c38a,metalness:.6,roughness:.35});
-function ring(r,tube,y,m,par=cat){const o=add(new T.TorusGeometry(r,tube,8,48),m,[0,y,0],null,par);o.rotation.x=Math.PI/2;return o}
-ring(.825,.035,-1.13,lime);ring(.832,.008,-1.08,thread);ring(.82,.055,-1.21,grey);
-add(new T.BoxGeometry(.2,.13,.05),metal,[0,-1.21,.86]);
-add(ball,metal,[0,-1.34,.82],[.045,.045,.025]);
-add(new T.BoxGeometry(.025,.27,.02),grey,[0,-1.45,.79]);
-for(const a of[wave,rest]){ring(.285,.035,-.49,lime,a);ring(.292,.008,-.44,thread,a)}
-legs.forEach((g,i)=>{const d=i?1:-1;ring(.31,.05,-1.32,grey,g);ring(.325,.008,-1.24,thread,g);
-add(new T.BoxGeometry(.015,1.15,.015),grey,[0,-.7,.335],null,g).rotation.x=.043;
-add(new T.BoxGeometry(.05,.05,.05),metal,[d*.33,-.11,.3],null,g)});
-c.addEventListener('pointerdown',e=>{drag={x:e.clientX};c.setPointerCapture(e.pointerId)});
-c.addEventListener('pointermove',e=>{if(drag){ry+=(e.clientX-drag.x)*.01;drag.x=e.clientX}});
-c.addEventListener('pointerup',()=>{drag=null});
-c.addEventListener('pointercancel',()=>{drag=null});
-const shellList=[];cat.traverse(o=>{if(o.isMesh&&o.material.alphaMap)shellList.push(o)});
-
-let next=0,count=0,since=0,slow=0;
-function frame(n){if(n<next-2){requestAnimationFrame(frame);return}next=Math.max(next+1000/60,n);
-count++;if(n-since>1000){const f=Math.round(count*1000/(n-since));slow=since&&f<50?slow+1:0;if(slow===3)shellList.forEach(o=>o.visible=false);count=0;since=n}
-const w=Math.max(1,c.clientWidth||220),h=Math.max(1,c.clientHeight||260);if(c.width!==Math.floor(w*R.getPixelRatio())||c.height!==Math.floor(h*R.getPixelRatio())){R.setSize(w,h,false)}C.aspect=w/h;C.position.z=Math.max(11.5,7.5/C.aspect);C.updateProjectionMatrix();
-cat.rotation.y=ry;mouth.scale.y+=((talking?.35+.85*Math.abs(Math.sin(n/95)):.55)-mouth.scale.y)*.4;
-const b=n%3500<160?.1:1;eyes.forEach(e=>e.scale.y=b);head.rotation.z=Math.sin(n/900)*.05;move(n);
-R.render(S,C);requestAnimationFrame(frame)}requestAnimationFrame(frame);
-
 </script>
 
 </body>
