@@ -201,7 +201,15 @@ body:has(#inside[style*="block"]){overflow:hidden}
 }
 </style>
 
-</head>
+
+<style id="JARVIS_REMOVE_FACE_TEXT_V1">
+/* Keep the 3D character's face clear: chat text remains in the answer panel below. */
+#inside #catStage #catStatus,
+#inside #history {
+  display: none !important;
+}
+</style>
+\n</head>
 
 <body>
 
