@@ -281,6 +281,63 @@ STYLE:
         if not text:
             return "Boliye sir, main sun raha hoon."
 
+        # JARVIS 3.2: Funny Personality Mode
+        funny_text = re.sub(r"[^a-z0-9\\s]", " ", text)
+        funny_text = re.sub(r"\\s+", " ", funny_text).strip()
+
+        # Subscription + girlfriend question (check before other GF replies)
+        if (
+            "girlfriend" in funny_text or "girl friend" in funny_text
+            or re.search(r"\\bgf\\b", funny_text)
+        ) and any(x in funny_text for x in [
+            "subscription", "subscribe", "paise", "paisa", "payment"
+        ]) and any(x in funny_text for x in [
+            "banwa", "dila", "mil", "le lu", "le loon",
+            "lene", "buy", "get", "kya"
+        ]):
+            return (
+                "Ek baar subscription to lo bhai, phir main tumko "
+                "aisi trick bataunga ki tum bas ek hi baat kahoge: "
+                "KYA BAWAAL CHIZ HAI BE! 😎"
+            )
+
+        # WhatsApp: never pretend to read messages without integration
+        if (
+            "whatsapp" in funny_text or "what app" in funny_text
+        ) and any(x in funny_text for x in [
+            "message", "massage", "msg", "मैसेज"
+        ]):
+            return (
+                "Sir, WhatsApp abhi connect nahi hai. "
+                "Connect hone ke baad hi main aapke messages check kar paunga."
+            )
+
+        # GTA 5 cost question: custom humorous response
+        if any(x in funny_text for x in [
+            "gta 5", "gta v", "grand theft auto"
+        ]) and any(x in funny_text for x in [
+            "kitna", "kitne", "kharcha", "budget", "cost",
+            "bana", "banane", "price", "lagat"
+        ]):
+            return (
+                "Bhai, JARVIS ke mazaak mode mein jawab hai: "
+                "2 billion! Itna ki tum Burj Khalifa ke malik ban sakte ho! 😂"
+            )
+
+        # No girlfriend: recognize Hindi, Hinglish and English variants
+        if (
+            ("girlfriend" in funny_text or "girl friend" in funny_text
+             or re.search(r"\\bgf\\b", funny_text))
+            and any(x in funny_text for x in [
+                "nahi", "nhi", "nahin", "ni hai", "nhi hai",
+                "nahi hai", "nahi h", "single", "no girlfriend",
+                "dont have", "don't have", "i have no"
+            ])
+        ):
+            return (
+                "To main kya karoon? Tum mere subscription to lete nahi ho! 😂"
+            )
+
         # JARVIS verified developer identity
         developer_questions = [
             "who is your developer",
