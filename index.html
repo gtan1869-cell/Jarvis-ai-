@@ -209,7 +209,35 @@ body:has(#inside[style*="block"]){overflow:hidden}
   display: none !important;
 }
 </style>
-\n</head>
+\n
+<style id="JARVIS_MOBILE_LAYOUT_FIX_V2">
+/* Fix top navigation/title overlap and move the command field lower. */
+#inside>.status{top:8px!important;z-index:20!important;}
+#inside>.card>h2{top:88px!important;z-index:20!important;}
+#inside .card>.button-row:has(button[onclick^="newChat"]){
+ position:absolute!important;top:48px!important;left:8px!important;right:8px!important;bottom:auto!important;
+ z-index:21!important;display:flex!important;flex-wrap:nowrap!important;gap:5px!important;
+}
+#inside .card>.button-row:has(button[onclick^="newChat"]) button{
+ flex:1 1 0!important;min-width:0!important;margin:0!important;padding:12px 5px!important;
+ font-size:clamp(10px,3.1vw,13px)!important;white-space:nowrap!important;
+}
+#inside #catStage{top:132px!important;}
+#inside #command{bottom:calc(100px + env(safe-area-inset-bottom))!important;}
+/* Keep the SEND / VOICE / SPEAK controls anchored at the bottom. */
+#inside .card>.button-row:has(#sendBtn){
+ position:absolute!important;left:8px!important;right:8px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ z-index:22!important;display:flex!important;flex-wrap:nowrap!important;gap:5px!important;
+}
+#inside .card>.button-row:has(#sendBtn) button{flex:1 1 0!important;min-width:0!important;margin:0!important;}
+#inside #plusBtn,#plusBtn{bottom:calc(95px + env(safe-area-inset-bottom))!important;}
+@media(min-width:700px){
+ #inside .card>.button-row:has(button[onclick^="newChat"]){left:calc(50% - 290px)!important;right:auto!important;width:580px!important;}
+ #inside .card>.button-row:has(#sendBtn){left:calc(50% - 290px)!important;right:auto!important;width:580px!important;}
+}
+</style>
+
+</head>
 
 <body>
 
