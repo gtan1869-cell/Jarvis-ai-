@@ -314,7 +314,8 @@ STYLE:
 
         # GTA 5 cost question: custom humorous response
         if any(x in funny_text for x in [
-            "gta 5", "gta v", "grand theft auto"
+            "gta 5", "gta v", "gta 6", "gta vi",
+            "grand theft auto"
         ]) and any(x in funny_text for x in [
             "kitna", "kitne", "kharcha", "budget", "cost",
             "bana", "banane", "price", "lagat"
