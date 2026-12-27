@@ -282,8 +282,20 @@ STYLE:
             return "Boliye sir, main sun raha hoon."
 
         # JARVIS 3.2: Funny Personality Mode
-        funny_text = re.sub(r"[^a-z0-9\\s]", " ", text)
+        funny_text = re.sub(r"[^a-z0-9\\s\\u0900-\\u097f]", " ", text)
         funny_text = re.sub(r"\\s+", " ", funny_text).strip()
+
+        # Normalize common Hindi voice transcription of GTA numbers
+        voice_aliases = {
+            "जीटीए 5": "gta 5",
+            "जीटीए फाइव": "gta 5",
+            "जीटीए 6": "gta 6",
+            "जीटीए सिक्स": "gta 6",
+            "जी टी ए 6": "gta 6",
+            "जी टी ए सिक्स": "gta 6",
+        }
+        for spoken, normalized in voice_aliases.items():
+            funny_text = funny_text.replace(spoken, normalized)
 
         # Subscription + girlfriend question (check before other GF replies)
         if (
