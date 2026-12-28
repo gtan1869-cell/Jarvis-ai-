@@ -384,7 +384,27 @@ body:has(#inside[style*="block"]){overflow:hidden}
     <button class="secondary" onclick="speakAnswer()">🔊 SPEAK</button>
    </div>
 
-   <div id="loader">JARVIS is thinking<span class="dot">...</span></div>
+
+<div id="whatsappControlPanel" style="margin:18px 0;padding:16px;border:1px solid #16cfe8;border-radius:16px;background:rgba(3,24,38,.92);text-align:left">
+  <h3 style="color:#65eaff;margin:0 0 12px">📱 JARVIS WhatsApp Control</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button onclick="waEnableAccess()">ENABLE NOTIFICATION ACCESS</button>
+    <button class="secondary" onclick="waCheckAccess()">CHECK ACCESS</button>
+    <button class="secondary" onclick="waOpenApp()">OPEN WHATSAPP</button>
+  </div>
+  <p id="waStatus" style="color:#7af2ff;font-size:13px">WhatsApp control ready.</p>
+  <hr style="border-color:#245064;margin:12px 0">
+  <input id="waPhone" type="tel" placeholder="WhatsApp number with country code" style="width:100%;box-sizing:border-box;margin:6px 0;padding:12px">
+  <textarea id="waMessage" placeholder="Type your WhatsApp message..." rows="3" style="width:100%;box-sizing:border-box;margin:6px 0;padding:12px"></textarea>
+  <button onclick="waPrepareMessage()">PREPARE WHATSAPP MESSAGE</button>
+  <hr style="border-color:#245064;margin:12px 0">
+  <label style="display:flex;align-items:center;gap:9px;color:white">
+    <input type="checkbox" id="waReadToggle">
+    Read incoming WhatsApp notifications aloud
+  </label>
+  <p style="font-size:12px;color:#9bb8c8">Only new notifications. Old chats are not accessed. You must send prepared messages yourself in WhatsApp.</p>
+</div>
+\n<div id="loader">JARVIS is thinking<span class="dot">...</span></div>
    <div id="answer">Namaste sir! JARVIS aapki seva mein hazir hai.</div>
    <div id="toast"></div>
 
@@ -835,6 +855,11 @@ initialize();
   <div id="vgBox">
     <button id="vgClose">×</button>
     <h3>Video Generate Karo</h3>
+<button type="button" id="openWhatsAppControl"
+style="width:100%;padding:13px;margin:10px 0;background:#087f55;color:white;border:0;border-radius:10px;font-weight:bold"
+onclick="document.getElementById('vgModal').style.display='none';document.getElementById('whatsappControlPanel').scrollIntoView({behavior:'smooth',block:'center'});">
+📱 WhatsApp Control
+</button>
     <textarea id="prompt" placeholder="Video ka description likho..."></textarea>
     <button class="go" id="genBtn">Generate Video</button>
     <p id="status"></p>
@@ -1124,5 +1149,90 @@ if(canvas && stage){
 }
 </script>
 
-</body>
+
+<script>
+// JARVIS_WHATSAPP_BRIDGE_V1
+(function () {
+  let waPlugin = null;
+  const status = (message) => {
+    const el = document.getElementById("waStatus");
+    if (el) el.textContent = message;
+  };
+
+  function plugin() {
+    if (!waPlugin) {
+      if (!window.Capacitor || !window.Capacitor.registerPlugin) {
+        throw new Error("Open JARVIS Android app to use WhatsApp Control.");
+      }
+      waPlugin = window.Capacitor.registerPlugin("WhatsAppControl");
+    }
+    return waPlugin;
+  }
+
+  window.waEnableAccess = async function () {
+    try {
+      await plugin().openNotificationSettings();
+      status("Enable JARVIS under Notification Access, then return to JARVIS.");
+    } catch (e) { status(e.message || "Cannot open notification settings."); }
+  };
+
+  window.waCheckAccess = async function () {
+    try {
+      const result = await plugin().notificationAccessEnabled();
+      status(result.enabled ? "Notification access is ENABLED." : "Notification access is OFF. Please enable it.");
+    } catch (e) { status(e.message || "Access check failed."); }
+  };
+
+  window.waOpenApp = async function () {
+    try {
+      await plugin().openWhatsApp();
+      status("Opening WhatsApp...");
+    } catch (e) { status(e.message || "Could not open WhatsApp."); }
+  };
+
+  window.waPrepareMessage = async function () {
+    const phone = document.getElementById("waPhone").value.trim();
+    const message = document.getElementById("waMessage").value.trim();
+    if (!phone || !message) {
+      status("Enter both phone number and message.");
+      return;
+    }
+    try {
+      await plugin().sendWhatsAppMessage({ phone, message });
+      status("WhatsApp chat opened. Review your message and tap Send yourself.");
+    } catch (e) { status(e.message || "Could not prepare WhatsApp message."); }
+  };
+
+  async function connectNotifications() {
+    try {
+      await plugin().addListener("whatsappNotification", (data) => {
+        const toggle = document.getElementById("waReadToggle");
+        if (!toggle || !toggle.checked) return;
+
+        const title = (data.title || "WhatsApp").trim();
+        const message = (data.text || "").trim();
+        if (!message) return;
+
+        status("New WhatsApp notification received.");
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(title + ". " + message);
+          utterance.lang = "hi-IN";
+          utterance.rate = 1;
+          window.speechSynthesis.speak(utterance);
+        }
+      });
+    } catch (e) {
+      status(e.message || "WhatsApp notification listener unavailable.");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", connectNotifications);
+  } else {
+    connectNotifications();
+  }
+})();
+</script>
+\n</body>
 </html>
