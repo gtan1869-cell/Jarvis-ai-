@@ -1166,12 +1166,25 @@ if(canvas && stage){
   };
 
   function plugin() {
-    if (!waPlugin) {
-      if (!window.Capacitor || !window.Capacitor.registerPlugin) {
-        throw new Error("Open JARVIS Android app to use WhatsApp Control.");
-      }
-      waPlugin = window.Capacitor.registerPlugin("WhatsAppControl");
+    const cap = window.Capacitor;
+
+    if (!cap) {
+      throw new Error("Capacitor bridge not found. Open the JARVIS Android app.");
     }
+
+    if (typeof cap.isPluginAvailable === "function" &&
+        !cap.isPluginAvailable("WhatsAppControl")) {
+      throw new Error("WhatsAppControl native plugin is not registered. Rebuild the APK.");
+    }
+
+    if (!waPlugin) {
+      waPlugin = cap.Plugins && cap.Plugins.WhatsAppControl;
+    }
+
+    if (!waPlugin) {
+      throw new Error("WhatsAppControl bridge unavailable. Rebuild the APK.");
+    }
+
     return waPlugin;
   }
 
