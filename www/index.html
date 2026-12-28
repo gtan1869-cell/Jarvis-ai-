@@ -863,7 +863,7 @@ initialize();
     <h3>Video Generate Karo</h3>
 <button type="button" id="openWhatsAppControl"
 style="width:100%;padding:13px;margin:10px 0;background:#087f55;color:white;border:0;border-radius:10px;font-weight:bold"
-onclick="document.getElementById('vgModal').style.display='none';document.getElementById('whatsappControlPanel').scrollIntoView({behavior:'smooth',block:'center'});">
+onclick="window.openWhatsAppPage()">
 📱 WhatsApp Control
 </button>
     <textarea id="prompt" placeholder="Video ka description likho..."></textarea>
@@ -1240,5 +1240,70 @@ if(canvas && stage){
   }
 })();
 </script>
-\n</body>
+\n
+<div id="waStandalonePage"
+style="display:none;position:fixed;inset:0;z-index:999999;
+background:linear-gradient(145deg,#03111d,#062b36);
+overflow-y:auto;padding:18px;box-sizing:border-box;color:white">
+
+  <div style="max-width:650px;margin:0 auto">
+
+    <button type="button" onclick="window.closeWhatsAppPage()"
+    style="width:100%;padding:13px;margin:5px 0 20px;
+    border:1px solid #16cfe8;border-radius:12px;
+    background:#092b3b;color:#65eaff;font-weight:bold">
+      ← BACK TO JARVIS
+    </button>
+
+    <h2 style="color:#65eaff;text-align:center">
+      📱 JARVIS WHATSAPP CONTROL
+    </h2>
+
+    <p style="text-align:center;color:#9bb8c8">
+      Manage WhatsApp through your JARVIS Android app.
+    </p>
+
+    <div id="waStandaloneContent"></div>
+
+  </div>
+</div>
+
+<script id="JARVIS_WHATSAPP_SEPARATE_PAGE">
+(function(){
+  function setup(){
+    const page = document.getElementById("waStandalonePage");
+    const panel = document.getElementById("whatsappControlPanel");
+    const content = document.getElementById("waStandaloneContent");
+
+    if(!page || !panel || !content) return;
+
+    content.appendChild(panel);
+
+    panel.style.margin = "0";
+    panel.style.width = "100%";
+    panel.style.boxSizing = "border-box";
+
+    window.openWhatsAppPage = function(){
+      const modal = document.getElementById("vgModal");
+      if(modal) modal.style.display = "none";
+
+      page.style.display = "block";
+      document.body.style.overflow = "hidden";
+    };
+
+    window.closeWhatsAppPage = function(){
+      page.style.display = "none";
+      document.body.style.overflow = "";
+    };
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", setup);
+  } else {
+    setup();
+  }
+})();
+</script>
+
+</body>
 </html>
