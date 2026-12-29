@@ -432,7 +432,8 @@ const supabaseClient = window.supabase
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true
+        detectSessionInUrl: true,
+        flowType: "pkce"
       }
     })
   : null;
@@ -442,6 +443,8 @@ let currentRole = "free";
 let busy = false;
 let recognition = null;
 let lastAnswer = "";
+let conversationHistory = [];
+let conversationUserId = null;
 
 const $ = id => document.getElementById(id);
 
@@ -451,66 +454,151 @@ function showOnly(section){
  });
 }
 
-async function loginWithGoogle(){
- const btn = $("googleLoginBtn");
+
+const JARVIS_OAUTH_REDIRECT = "com.jarvis.assistant://auth/callback";
+let lastHandledOAuthUrl = "";
+let jarvisOAuthCompleted = false;
+
+function jarvisIsNative() {
+ return !!(window.Capacitor &&
+   typeof window.Capacitor.isNativePlatform === "function" &&
+   window.Capacitor.isNativePlatform());
+}
+
+async function startJarvisOAuth(provider, buttonId) {
+ const btn = $(buttonId);
  const msg = $("loginMessage");
 
  btn.disabled = true;
- msg.innerText = "Connecting to Google...";
+ jarvisOAuthCompleted = false;
+ msg.innerText = "Connecting to " + provider + "...";
 
  try {
   if (!supabaseClient) {
    throw new Error("Supabase client not initialized.");
   }
 
+  const native = jarvisIsNative();
+
   const { data, error } = await supabaseClient.auth.signInWithOAuth({
-   provider: "google",
+   provider: provider.toLowerCase(),
    options: {
-    redirectTo: window.location.origin
+    redirectTo: native ? JARVIS_OAUTH_REDIRECT : window.location.origin,
+    skipBrowserRedirect: native
    }
   });
 
   if (error) throw error;
   if (!data || !data.url) {
-   throw new Error("Google login URL was not generated.");
+   throw new Error("OAuth login URL was not generated.");
   }
 
+  if (native) {
+   const browser = window.Capacitor.Plugins?.Browser;
+   if (!browser) throw new Error("Capacitor Browser plugin unavailable.");
+   await browser.open({ url: data.url });
+  }
  } catch (error) {
-  console.error("Google login failed:", error);
-  msg.innerText = "Google login error: " + error.message;
+  console.error(provider + " login failed:", error);
+  msg.innerText = provider + " login error: " + error.message;
   btn.disabled = false;
  }
 }
 
-async function loginWithGitHub(){
- const btn = $("loginBtn");
+async function loginWithGoogle() {
+ await startJarvisOAuth("Google", "googleLoginBtn");
+}
+
+async function loginWithGitHub() {
+ await startJarvisOAuth("GitHub", "loginBtn");
+}
+
+async function handleJarvisOAuthRedirect(callbackUrl) {
+ if (!callbackUrl ||
+     !callbackUrl.startsWith(JARVIS_OAUTH_REDIRECT)) return;
+
+ if (lastHandledOAuthUrl === callbackUrl) return;
+ lastHandledOAuthUrl = callbackUrl;
+
  const msg = $("loginMessage");
 
- btn.disabled = true;
- msg.innerText = "Connecting to GitHub...";
-
  try {
-  if (!supabaseClient) {
-   throw new Error("Supabase client not initialized. Check internet/CDN.");
-  }
+  const callback = new URL(callbackUrl);
+  const oauthError = callback.searchParams.get("error_description") ||
+                     callback.searchParams.get("error");
 
-  const { data, error } = await supabaseClient.auth.signInWithOAuth({
-   provider: "github",
-   options: { redirectTo: window.location.origin }
-  });
+  if (oauthError) throw new Error(oauthError);
+
+  const code = callback.searchParams.get("code");
+  if (!code) throw new Error("OAuth authorization code missing.");
+
+  msg.innerText = "Verifying login with Supabase...";
+
+  const { data, error } =
+   await supabaseClient.auth.exchangeCodeForSession(code);
 
   if (error) throw error;
-  if (!data || !data.url) {
-   throw new Error("GitHub login URL was not generated.");
+
+  if (!data.session?.user) {
+   throw new Error("Login session was not created.");
   }
+
+  jarvisOAuthCompleted = true;
+
+  try {
+   await window.Capacitor.Plugins.Browser.close();
+  } catch (_) {}
+
+  msg.innerText = "Login successful. Loading JARVIS...";
  } catch (error) {
-  console.error("GitHub login failed:", error);
-  msg.innerText = "GitHub login error: " + error.message;
-  btn.disabled = false;
+  console.error("OAuth callback failed:", error);
+  msg.innerText = "Login failed: " + error.message;
+  $("loginBtn").disabled = false;
+  $("googleLoginBtn").disabled = false;
+  lastHandledOAuthUrl = "";
  }
 }
 
+function setupJarvisOAuthReturn() {
+ if (!jarvisIsNative()) return;
+
+ const app = window.Capacitor.Plugins?.App;
+ if (!app) {
+  console.error("Capacitor App plugin unavailable.");
+  return;
+ }
+
+ app.addListener("appUrlOpen", event => {
+  handleJarvisOAuthRedirect(event.url);
+ });
+
+ const browser = window.Capacitor.Plugins?.Browser;
+ if (browser) {
+  browser.addListener("browserFinished", () => {
+   if (!jarvisOAuthCompleted) {
+    $("loginBtn").disabled = false;
+    $("googleLoginBtn").disabled = false;
+    $("loginMessage").innerText =
+     "Login cancelled. You can try again.";
+   }
+  });
+ }
+
+ app.getLaunchUrl().then(result => {
+  if (result?.url) handleJarvisOAuthRedirect(result.url);
+ }).catch(error => {
+  console.error("Unable to read launch URL:", error);
+ });
+}
+
+setupJarvisOAuthReturn();
+
 async function loadProfile(user){
+ if(conversationUserId !== user.id){
+  conversationHistory = [];
+  conversationUserId = user.id;
+  if($("history")) $("history").innerHTML = "";
+ }
  currentUser = user;
  $("loginMessage").innerText = "Loading your account...";
 
@@ -564,6 +652,8 @@ async function loadProfile(user){
 async function logout(){
  stopVoice();
  await supabaseClient.auth.signOut();
+ conversationHistory = [];
+ conversationUserId = null;
  currentUser = null;
  currentRole = "free";
  showOnly("loginSection");
@@ -726,7 +816,7 @@ async function send(){
    response=await fetch(API_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({command}),
+    body:JSON.stringify({command, history:conversationHistory.slice(-12)}),
     signal:controller.signal
    });
   }finally{clearTimeout(timeout)}
@@ -737,6 +827,13 @@ async function send(){
 
   lastAnswer=String(data.response);
   $("answer").innerText=lastAnswer;
+
+  conversationHistory.push(
+   {role:"user",content:command},
+   {role:"assistant",content:lastAnswer}
+  );
+  conversationHistory=conversationHistory.slice(-12);
+
   addHistory(command,lastAnswer);
   input.value="";
  }catch(error){
@@ -787,6 +884,7 @@ function speakAnswer(){
 }
 
 function newChat(){
+ conversationHistory=[];
  $("history").innerHTML="";
  $("command").value="";
  $("answer").innerText="Namaste sir! Nayi conversation shuru karein.";

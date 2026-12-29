@@ -12,7 +12,12 @@
   "type": "commonjs",
   "dependencies": {
     "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
     "@capacitor/cli": "^9.1.1",
     "@capacitor/core": "^9.1.1"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }

@@ -49,8 +49,39 @@ def home():
 @app.route("/command", methods=["POST"])
 def command():
     data = request.get_json(silent=True) or {}
-    text = data.get("command", "")
-    response = ask_jarvis(text)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid request body."}), 400
+
+    command_text = str(data.get("command", "")).strip()
+    if not command_text:
+        return jsonify({"error": "Please enter a message."}), 400
+    if len(command_text) > 4000:
+        return jsonify({"error": "Message is too long. Keep it under 4000 characters."}), 400
+
+    raw_history = data.get("history", [])
+    history = []
+
+    if isinstance(raw_history, list):
+        for item in raw_history[-12:]:
+            if not isinstance(item, dict):
+                continue
+
+            role = item.get("role")
+            content = item.get("content")
+
+            if role not in ("user", "assistant"):
+                continue
+            if not isinstance(content, str):
+                continue
+
+            content = content.strip()[:4000]
+            if content:
+                history.append({
+                    "role": role,
+                    "content": content
+                })
+
+    response = ask_jarvis(command_text, history=history)
     return jsonify({"response": response})
 
 @app.route("/video/generate", methods=["POST"])
