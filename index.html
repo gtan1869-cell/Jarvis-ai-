@@ -810,7 +810,15 @@ function addHistory(question,answer){
 async function send(){
  const input=$("command");
  const command=input.value.trim();
- if(!command || busy || !currentUser) return;
+ if(!command || busy) return;
+
+ // YASH App Launcher: handle app commands before AI backend
+ if(tryYashAppCommand(command)){
+  input.value="";
+  return;
+ }
+
+ if(!currentUser) return;
 
  busy=true;
  $("sendBtn").disabled=true;
