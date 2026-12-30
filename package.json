@@ -15,9 +15,13 @@
     "@capacitor/app": "^9.0.3",
     "@capacitor/browser": "^9.0.3",
     "@capacitor/cli": "^9.1.1",
-    "@capacitor/core": "^9.1.1"
+    "@capacitor/core": "^9.1.1",
+    "@capgo/capacitor-speech-recognition": "^9.0.1"
   },
   "overrides": {
     "tar": "^8.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
