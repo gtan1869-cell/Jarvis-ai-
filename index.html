@@ -1416,5 +1416,67 @@ overflow-y:auto;padding:18px;box-sizing:border-box;color:white">
 })();
 </script>
 
+
+<!-- JARVIS CONTROL MENU -->
+<style>
+#jmBtn{position:fixed;top:calc(6px + env(safe-area-inset-top));left:10px;width:38px;height:38px;margin:0;padding:0;z-index:1003;display:none;background:#102b42;color:#42e8ff;border:1px solid #42e8ff;font-size:20px}
+body:has(#inside[style*="block"]) #jmBtn,body:has(#dashboard[style*="block"]) #jmBtn{display:block}
+#jm{position:fixed;inset:0;z-index:100000;display:none;overflow-y:auto;background:#050b14;color:#e8f7ff;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+#jm.open{display:block}
+#jm .w{max-width:520px;margin:auto}
+#jm button{margin:0;background:#0e2033;color:#e8f7ff;border:1px solid rgba(66,232,255,.25);border-radius:14px;padding:16px;text-align:left}
+#jm .top{display:flex;justify-content:space-between;align-items:center}
+#jm .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#jm #jmInfo{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:13px;line-height:1.6;background:#0b1727;border-radius:12px;padding:12px;max-height:35vh;overflow:auto}
+#jm #jmInfo:empty{display:none}
+#jm .out{width:100%;text-align:center;color:#ff8795;border-color:#ff6577}
+</style>
+<button type="button" id="jmBtn" aria-label="Menu kholen">☰</button>
+<div id="jm" role="dialog" aria-label="JARVIS menu"><div class="w">
+ <div class="top"><h2>Menu</h2><button type="button" data-jm="close" aria-label="Band karein">✕</button></div>
+ <div id="jmInfo" aria-live="polite"></div>
+ <div class="g"></div>
+ <button type="button" class="out" data-jm="logout">LOGOUT</button>
+</div></div>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), menu=el("jm"), info=el("jmInfo");
+const items={profile:"👤 Profile",home:"🏠 Home",search:"🔍 Ask JARVIS",notifications:"🔔 Notifications",messages:"💬 WhatsApp",favourites:"❤️ Favourites",history:"🕘 History",settings:"⚙️ Settings",help:"❓ Help",share:"📤 Share",about:"ℹ️ About"};
+for(const [k,v] of Object.entries(items)){
+ const b=document.createElement("button");b.type="button";b.dataset.jm=k;b.textContent=v;menu.querySelector(".g").append(b);
+}
+const show=t=>{info.textContent=t;menu.scrollTop=0};
+const close=()=>menu.classList.remove("open");
+const load=()=>{try{return JSON.parse(localStorage.getItem("jarvisFav"))||[]}catch(e){return []}};
+const act={
+ close,
+ home(){close();backDashboard()},
+ logout(){if(menu.dataset.sure){close();delete menu.dataset.sure;logout()}else{menu.dataset.sure=1;show("Logout karne ke liye LOGOUT dobara dabayein.")}},
+ profile(){show("Email: "+(el("userEmail").textContent||"-")+"\nPlan: "+el("userRole").textContent)},
+ search(){close();openPage();el("command").focus()},
+ notifications(){close();openPage();window.openWhatsAppPage();window.waCheckAccess()},
+ messages(){close();openPage();window.openWhatsAppPage()},
+ history(){show(el("history").innerText.trim()||"Abhi koi chat history nahi hai.")},
+ favourites(){
+  const list=load(), a=(typeof lastAnswer==="string"?lastAnswer:"").trim();
+  if(a&&!list.includes(a)){list.unshift(a);try{localStorage.setItem("jarvisFav",JSON.stringify(list.slice(0,20)))}catch(e){}}
+  show(list.join("\n\n———\n\n")||"Pehle JARVIS se kuch poochhein, phir Favourites dabakar jawab save karein.");
+ },
+ settings(){stopVoice();newChat();show("Voice band kar di aur nayi chat shuru kar di.")},
+ help(){show("Ask JARVIS: command likhein.\nFavourites: aakhri jawab save hota hai.\nHistory: is session ki chat.\nSettings: voice band + nayi chat.")},
+ async share(){
+  const text=(typeof lastAnswer==="string"&&lastAnswer)||"JARVIS AI Assistant";
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);show("Copy ho gaya.")}}
+  catch(e){if(e.name!=="AbortError")show("Is device par share nahi ho paya.")}
+ },
+ about(){show("J.A.R.V.I.S\nAapka personal AI assistant.")}
+};
+el("jmBtn").onclick=()=>{show("");delete menu.dataset.sure;menu.classList.add("open")};
+menu.addEventListener("click",e=>{const b=e.target.closest("[data-jm]");if(b)act[b.dataset.jm]()});
+})();
+</script>
+</body>
+</html>
+
 </body>
 </html>
