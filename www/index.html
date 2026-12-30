@@ -812,7 +812,13 @@ async function send(){
  const command=input.value.trim();
  if(!command || busy) return;
 
- // YASH App Launcher: handle app commands before AI backend
+ // Android native device commands
+ if(await tryYashDeviceCommand(command)){
+  input.value="";
+  return;
+ }
+
+ // Android native app launcher
  if(tryYashAppCommand(command)){
   input.value="";
   return;
@@ -869,40 +875,165 @@ async function send(){
 }
 
 
-function tryYashAppCommand(command) {
- const t = String(command || "").toLowerCase().trim()
-   .replace(/[.!?]/g, "");
 
- const match =
-   t.match(/^(?:(?:hey|hi)\s+)?(?:(?:yash|jarvis)\s+)?(?:please\s+)?(?:open|launch|start)\s+(.+)$/) ||
-   t.match(/^(?:(?:yash|jarvis)\s+)?(.+?)\s+(?:kholo|khol do|open karo)$/);
+function getJarvisNativePlugin(name) {
+ const cap = window.Capacitor;
+ return cap?.Plugins?.[name] || window[name] || null;
+}
 
- if (!match) return false;
+async function tryYashDeviceCommand(command) {
+ let t = String(command || "").toLowerCase().trim()
+  .replace(/[.!?।]/g, " ")
+  .replace(/[०-९]/g, d => "०१२३४५६७८९".indexOf(d))
+  .replace(/\s+/g, " ");
 
- const name = match[1].trim();
- const apps = {
-   "whatsapp": "whatsapp",
-   "वाट्सएप": "whatsapp",
-   "व्हाट्सएप": "whatsapp",
-   "youtube": "youtube",
-   "यूट्यूब": "youtube",
-   "instagram": "instagram",
-   "इंस्टाग्राम": "instagram",
-   "chrome": "chrome",
-   "क्रोम": "chrome"
+ const words = {
+  ek:"1", एक:"1", do:"2", दो:"2",
+  teen:"3", तीन:"3", char:"4", चार:"4",
+  paanch:"5", पांच:"5", पाँच:"5",
+  chhe:"6", cheh:"6", छह:"6", छे:"6",
+  saat:"7", सात:"7", aath:"8", आठ:"8",
+  nau:"9", नौ:"9", das:"10", दस:"10",
+  gyarah:"11", ग्यारह:"11", barah:"12", बारह:"12"
  };
 
- const app = apps[name];
- if (!app) return false;
+ t = t.split(/\s+/).map(w => words[w] || w).join(" ");
 
- if (!window.YashAppLauncher) {
-   showToast("YASH App Launcher plugin load nahi hua.");
+ const native = getJarvisNativePlugin("JarvisDeviceControl");
+
+ // TIMER
+ const timerMatch = t.match(
+  /(\d+)\s*(seconds?|secs?|सेकंड|मिनट|minutes?|mins?|घंटे|घंटा|hours?|hrs?)/
+ );
+
+ if (timerMatch && /timer|टाइमर|लगाओ|laga|start|set/i.test(t)) {
+  let amount = Number(timerMatch[1]);
+  const unit = timerMatch[2];
+  let seconds = amount;
+
+  if (/minute|min|मिनट/i.test(unit)) seconds *= 60;
+  if (/hour|hr|घंटा|घंटे/i.test(unit)) seconds *= 3600;
+
+  if (!native?.setTimer) {
+   showToast("Native Timer plugin available nahi hai.");
    return true;
+  }
+
+  try {
+   await native.setTimer({seconds});
+   showToast("Timer request Clock app ko bhej di.");
+  } catch(e) {
+   showToast("Timer error: " + (e.message || e));
+  }
+  return true;
  }
 
- window.YashAppLauncher.open(app)
-   .then(() => showToast("Opening " + app + "..."))
-   .catch(e => showToast("App error: " + (e.message || e)));
+ // ALARM
+ if (/alarm|अलार्म|जगाना|उठाना|uthana|jagana/i.test(t)) {
+  const match = t.match(/(?:^|\s)(\d{1,2})(?::(\d{1,2}))?(?=\s|$)/);
+
+  if (!match) {
+   showToast("Time batayein. Example: subah 6 baje alarm lagao.");
+   return true;
+  }
+
+  let hour = Number(match[1]);
+  const minute = Number(match[2] || 0);
+
+  if (hour < 0 || hour > 23 || minute > 59) {
+   showToast("Sir, valid alarm time batayein.");
+   return true;
+  }
+
+  const evening = /shaam|शाम|raat|रात|evening|night|pm/i.test(t);
+  const morning = /subah|सुबह|savera|सवेरे|morning|am/i.test(t);
+
+  if (evening && hour < 12) hour += 12;
+  if (morning && hour === 12) hour = 0;
+
+  if (!native?.setAlarm) {
+   showToast("Native Alarm plugin available nahi hai.");
+   return true;
+  }
+
+  try {
+   await native.setAlarm({hour, minute});
+   showToast("Alarm request Clock app ko bhej di.");
+  } catch(e) {
+   showToast("Alarm error: " + (e.message || e));
+  }
+  return true;
+ }
+
+ return false;
+}
+
+function tryYashAppCommand(command) {
+ const t = String(command || "").toLowerCase().trim()
+  .replace(/[.!?।]/g, " ")
+  .replace(/\s+/g, " ");
+
+ // YouTube search: "youtube par Arijit Singh songs chalao"
+ const yt = t.match(
+  /^(?:youtube|यूट्यूब)\s+(?:par|पर)\s+(.+?)(?:\s+(?:chalao|chala do|bajao|play karo|search karo|ढूंढो|चलाओ))?$/
+ );
+
+ const launcher = getJarvisNativePlugin("YashAppLauncher");
+
+ if (yt) {
+  const query = yt[1].trim();
+  if (!query) return false;
+
+  if (!launcher?.searchYoutube) {
+   showToast("YouTube search plugin load nahi hua.");
+   return true;
+  }
+
+  launcher.searchYoutube({query})
+   .then(() => showToast("YouTube par search kar raha hoon: " + query))
+   .catch(e => showToast("YouTube error: " + (e.message || e)));
+  return true;
+ }
+
+ // Remove common command words from both ends
+ let name = t
+  .replace(/^(?:(?:hey|hi)\s+)?(?:(?:yash|jarvis)\s+)?(?:please\s+)?(?:open|launch|start)\s+/, "")
+  .replace(/^(?:(?:yash|jarvis)\s+)?/, "")
+  .replace(/\s+(?:kholo|khol do|open karo|chalao|खोलो|खोल दो|ओपन करो)$/, "")
+  .trim();
+
+ const aliases = {
+  "whatsapp":"whatsapp",
+  "what's app":"whatsapp",
+  "व्हाट्सएप":"whatsapp",
+  "वाट्सएप":"whatsapp",
+  "youtube":"youtube",
+  "यूट्यूब":"youtube",
+  "instagram":"instagram",
+  "इंस्टाग्राम":"instagram",
+  "chrome":"chrome",
+  "क्रोम":"chrome",
+  "facebook":"facebook",
+  "फेसबुक":"facebook",
+  "telegram":"telegram",
+  "टेलीग्राम":"telegram",
+  "whatsapp business":"whatsapp business",
+  "youtube music":"youtube music",
+  "facebook lite":"facebook lite",
+  "telegram x":"telegram x"
+ };
+
+ const app = aliases[name];
+ if (!app) return false;
+
+ if (!launcher?.open) {
+  showToast("YASH App Launcher plugin load nahi hua.");
+  return true;
+ }
+
+ launcher.open({app})
+  .then(() => showToast("Opening " + app + "..."))
+  .catch(e => showToast("App error: " + (e.message || e)));
 
  return true;
 }
@@ -925,9 +1056,21 @@ async function startVoice(){
   const started = await window.JarvisNativeSpeech.start(
    transcript=>{
     $("command").value=transcript;
-    if (tryYashAppCommand(transcript)) return;
-    showToast("Voice received.");
-    send();
+
+    (async () => {
+     if (await tryYashDeviceCommand(transcript)) {
+      $("command").value="";
+      return;
+     }
+
+     if (tryYashAppCommand(transcript)) {
+      $("command").value="";
+      return;
+     }
+
+     showToast("Voice received.");
+     send();
+    })();
    },
    error=>showToast("Voice error: "+error)
   );

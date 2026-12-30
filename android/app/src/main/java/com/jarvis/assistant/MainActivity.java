@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WhatsAppControlPlugin.class);
         registerPlugin(JarvisTTSPlugin.class);
         registerPlugin(YashAppLauncherPlugin.class);
+        registerPlugin(JarvisDeviceControlPlugin.class);
   super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
