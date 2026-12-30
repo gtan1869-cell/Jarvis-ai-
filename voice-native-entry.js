@@ -1,3 +1,4 @@
+import { registerPlugin as registerCapacitorPlugin } from '@capacitor/core';
 import { SpeechRecognition } from '@capgo/capacitor-speech-recognition';
 
 let resultListener = null;
@@ -171,4 +172,10 @@ window.JarvisNativeSpeech = {
 
     await removeListeners();
   }
+};
+
+const YashNativeLauncher = registerCapacitorPlugin('YashAppLauncher');
+
+window.YashAppLauncher = {
+  open: (app) => YashNativeLauncher.open({ app })
 };

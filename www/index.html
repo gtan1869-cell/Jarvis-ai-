@@ -860,6 +860,45 @@ async function send(){
  }
 }
 
+
+function tryYashAppCommand(command) {
+ const t = String(command || "").toLowerCase().trim()
+   .replace(/[.!?]/g, "");
+
+ const match =
+   t.match(/^(?:(?:hey|hi)\s+)?(?:(?:yash|jarvis)\s+)?(?:please\s+)?(?:open|launch|start)\s+(.+)$/) ||
+   t.match(/^(?:(?:yash|jarvis)\s+)?(.+?)\s+(?:kholo|khol do|open karo)$/);
+
+ if (!match) return false;
+
+ const name = match[1].trim();
+ const apps = {
+   "whatsapp": "whatsapp",
+   "वाट्सएप": "whatsapp",
+   "व्हाट्सएप": "whatsapp",
+   "youtube": "youtube",
+   "यूट्यूब": "youtube",
+   "instagram": "instagram",
+   "इंस्टाग्राम": "instagram",
+   "chrome": "chrome",
+   "क्रोम": "chrome"
+ };
+
+ const app = apps[name];
+ if (!app) return false;
+
+ if (!window.YashAppLauncher) {
+   showToast("YASH App Launcher plugin load nahi hua.");
+   return true;
+ }
+
+ window.YashAppLauncher.open(app)
+   .then(() => showToast("Opening " + app + "..."))
+   .catch(e => showToast("App error: " + (e.message || e)));
+
+ return true;
+}
+
 async function startVoice(){
  stopVoice();
 
@@ -878,6 +917,7 @@ async function startVoice(){
   const started = await window.JarvisNativeSpeech.start(
    transcript=>{
     $("command").value=transcript;
+    if (tryYashAppCommand(transcript)) return;
     showToast("Voice received.");
     send();
    },
