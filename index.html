@@ -385,6 +385,18 @@ body:has(#inside[style*="block"]){overflow:hidden}
    </div>
 
 
+<div style="margin:8px 4px;text-align:center;color:#9bdbea;font-size:12px">
+ SPEAK SPEED:
+ <select id="speechRate" style="margin-left:8px;padding:5px;border-radius:8px;background:#092b3b;color:#65eaff;border:1px solid #16cfe8">
+  <option value="0.5">0.5x Slow</option>
+  <option value="0.75">0.75x</option>
+  <option value="1" selected>1x Normal</option>
+  <option value="1.25">1.25x</option>
+  <option value="1.5">1.5x Fast</option>
+  <option value="2">2x</option>
+ </select>
+</div>
+
 <div id="whatsappControlPanel" style="margin:18px 0;padding:16px;border:1px solid #16cfe8;border-radius:16px;background:rgba(3,24,38,.92);text-align:left">
   <h3 style="color:#65eaff;margin:0 0 12px">📱 JARVIS WhatsApp Control</h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -898,17 +910,55 @@ function stopVoice(){
  if(window.JarvisNativeSpeech){
   window.JarvisNativeSpeech.stop();
  }
+ try {
+  const nativeTTS = getNativeTTS();
+  nativeTTS.stop().catch(()=>{});
+ } catch(error) {}
  if("speechSynthesis" in window)speechSynthesis.cancel();
 }
 
+function getNativeTTS(){
+ const cap = window.Capacitor;
+ if(!cap) throw new Error("Capacitor bridge not found.");
+ if(typeof cap.isPluginAvailable === "function" &&
+    !cap.isPluginAvailable("JarvisTTS")){
+  throw new Error("JarvisTTS plugin is not registered.");
+ }
+ const tts = cap.Plugins && cap.Plugins.JarvisTTS;
+ if(!tts) throw new Error("JarvisTTS bridge unavailable.");
+ return tts;
+}
+
 function speakAnswer(){
- if(!lastAnswer){showToast("Abhi koi jawab available nahi hai.");return}
- if(!("speechSynthesis" in window)){showToast("Speech output supported nahi hai.");return}
+ if(!lastAnswer){
+  showToast("Abhi koi jawab available nahi hai.");
+  return;
+ }
+ const rate = Number($("speechRate")?.value || 1);
+
+ if(window.Capacitor?.isNativePlatform?.()){
+  let tts;
+  try {
+   tts = getNativeTTS();
+  } catch(error) {
+   showToast("Native TTS: " + error.message);
+   return;
+  }
+  tts.speak({text:lastAnswer, rate})
+   .then(()=>showToast("JARVIS is speaking..."))
+   .catch(error=>showToast("Speech error: "+(error.message || error)));
+  return;
+ }
+
+ if(!("speechSynthesis" in window)){
+  showToast("Speech output supported nahi hai.");
+  return;
+ }
  speechSynthesis.cancel();
- const speech=new SpeechSynthesisUtterance(lastAnswer);
- speech.lang="hi-IN";
- speech.rate=1;
- speech.pitch=1;
+ const speech = new SpeechSynthesisUtterance(lastAnswer);
+ speech.lang = "hi-IN";
+ speech.rate = rate;
+ speech.pitch = 1;
  speechSynthesis.speak(speech);
  showToast("JARVIS is speaking...");
 }

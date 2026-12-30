@@ -2,7 +2,8 @@ import { SpeechRecognition } from '@capgo/capacitor-speech-recognition';
 
 let resultListener = null;
 let errorListener = null;
-let silenceTimer = null;
+let stateListener = null;
+
 let latestText = "";
 let listening = false;
 let finishing = false;
@@ -11,7 +12,8 @@ let onErrorCallback = null;
 
 function getTranscript(event) {
   const matches = Array.isArray(event?.matches) ? event.matches : [];
-  const matchText = typeof matches[0] === "string" ? matches[0].trim() : "";
+  const matchText =
+    typeof matches[0] === "string" ? matches[0].trim() : "";
 
   const accumulatedText =
     typeof event?.accumulatedText === "string"
@@ -23,10 +25,8 @@ function getTranscript(event) {
       ? event.accumulated.trim()
       : "";
 
-  // Plugin's accumulatedText already includes the current final result.
   if (accumulatedText) return accumulatedText;
 
-  // accumulated contains earlier segments; matches contains the current segment.
   if (accumulated && matchText) {
     if (matchText === accumulated || accumulated.endsWith(matchText)) {
       return accumulated;
@@ -38,49 +38,36 @@ function getTranscript(event) {
 }
 
 async function removeListeners() {
-  try {
-    if (resultListener) await resultListener.remove();
-  } catch (_) {}
-
-  try {
-    if (errorListener) await errorListener.remove();
-  } catch (_) {}
+  for (const listener of [resultListener, errorListener, stateListener]) {
+    try {
+      if (listener) await listener.remove();
+    } catch (_) {}
+  }
 
   resultListener = null;
   errorListener = null;
+  stateListener = null;
 }
 
 async function finishRecognition() {
   if (!listening || finishing) return;
 
   finishing = true;
-  clearTimeout(silenceTimer);
-
-  try {
-    await SpeechRecognition.stop();
-  } catch (_) {}
-
-  // Read the plugin's last result after stopping recognition.
-  try {
-    const lastResult = await SpeechRecognition.getLastPartialResult();
-    if (lastResult?.available && typeof lastResult.text === "string") {
-      const finalText = lastResult.text.trim();
-      if (finalText) latestText = finalText;
-    }
-  } catch (_) {}
+  listening = false;
 
   const text = latestText.trim();
-
-  listening = false;
-  finishing = false;
   latestText = "";
 
   await removeListeners();
 
+  finishing = false;
+
   if (text && onTextCallback) {
     onTextCallback(text);
-  } else if (!text && onErrorCallback) {
-    onErrorCallback("Awaaz mili, lekin words recognize nahi hue. Dobara boliye.");
+  } else if (onErrorCallback) {
+    onErrorCallback(
+      "Awaaz mili, lekin words recognize nahi hue. Dobara boliye."
+    );
   }
 }
 
@@ -91,7 +78,6 @@ window.JarvisNativeSpeech = {
     onTextCallback = onText;
     onErrorCallback = onError;
     latestText = "";
-    finishing = false;
 
     try {
       const availability = await SpeechRecognition.available();
@@ -112,31 +98,39 @@ window.JarvisNativeSpeech = {
           if (!listening || finishing) return;
 
           const transcript = getTranscript(event);
-
-          if (!transcript) return;
-
-          latestText = transcript;
-
-          clearTimeout(silenceTimer);
-          silenceTimer = setTimeout(finishRecognition, 1800);
+          if (transcript) latestText = transcript;
         }
       );
 
       errorListener = await SpeechRecognition.addListener(
         "error",
         event => {
-          if (!listening) return;
+          if (!listening || finishing) return;
 
           listening = false;
-          finishing = false;
-          clearTimeout(silenceTimer);
+          finishing = true;
 
           const message =
             event.message || event.code || "Voice recognition error";
 
-          removeListeners();
+          latestText = "";
 
-          if (onErrorCallback) onErrorCallback(message);
+          removeListeners().then(() => {
+            finishing = false;
+            if (onErrorCallback) onErrorCallback(message);
+          });
+        }
+      );
+
+      stateListener = await SpeechRecognition.addListener(
+        "listeningState",
+        event => {
+          if (
+            event.state === "stopped" ||
+            event.status === "stopped"
+          ) {
+            finishRecognition();
+          }
         }
       );
 
@@ -154,7 +148,7 @@ window.JarvisNativeSpeech = {
     } catch (error) {
       listening = false;
       finishing = false;
-      clearTimeout(silenceTimer);
+      latestText = "";
 
       await removeListeners();
 
@@ -169,8 +163,6 @@ window.JarvisNativeSpeech = {
   async stop() {
     listening = false;
     finishing = false;
-
-    clearTimeout(silenceTimer);
     latestText = "";
 
     try {
