@@ -1,0 +1,312 @@
+--------- beginning of main
+12-30 11:40:46.234 D/BufferPoolAccessor2.0(22177): evictor expired: 1, evicted: 0
+12-30 11:40:47.235 D/BufferPoolAccessor2.0(22177): bufferpool2 0xb40000784a058308 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/24 (fetch/transfer)
+12-30 11:40:47.235 D/BufferPoolAccessor2.0(22177): evictor expired: 1, evicted: 1
+12-30 11:40:52.718 D/VRI[TermuxActivity](22177): visibilityChanged oldVisibility=true newVisibility=false
+12-30 11:40:52.757 D/BLASTBufferQueue(22177): [VRI[TermuxActivity]#95](f:0,a:3) destructor()
+12-30 11:40:52.757 D/BufferQueueConsumer(22177): [VRI[TermuxActivity]#95(BLAST Consumer)95](id:56a10000005f,api:0,p:-1,c:22177) disconnect
+12-30 11:40:52.768 D/SoundPool(22177): native_release called
+12-30 11:40:52.769 D/SoundPool(22177): native_release end
+12-30 11:40:52.781 W/WindowOnBackDispatcher(22177): sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@240391841 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@c3f9258
+12-30 11:40:52.791 D/InsetsController(22177): hide(ime(), fromIme=true)
+12-30 11:40:52.791 I/ImeTracker(22177): com.transsion.hilauncher:251d1349: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-30 11:41:44.717 D/ActivityThread(22177): handleResumeActivity#3 r.window=com.android.internal.policy.PhoneWindow@17319b7a.mFinished = falsewillBeVisible = true
+12-30 11:41:44.727 D/BufferQueueConsumer(22177): [](id:56a100000063,api:0,p:-1,c:22177) connect: controlledByApp=false
+12-30 11:41:44.727 D/BLASTBufferQueue(22177): [VRI[TermuxActivity]#99](f:0,a:0) constructor()
+12-30 11:41:44.727 D/MediaCodec(22177): CreateByType: pid -1(22177)
+12-30 11:41:44.727 D/MediaCodec(22177): CreateByType: mime audio/vorbis, encoder 0 pid -1
+12-30 11:41:44.727 D/BLASTBufferQueue(22177): [VRI[TermuxActivity]#99](f:0,a:0) update width=1080 height=2436 format=-1 mTransformHint=0
+12-30 11:41:44.727 D/MediaCodecList(22177): processName: com.termux , mime: audio/vorbis
+12-30 11:41:44.728 D/MediaCodecList(22177): codecHandlesFormat: no format, so no extra checks
+12-30 11:41:44.728 D/MediaCodec(22177): MediaCodec Construct(0xb4000076b9ed1480)
+12-30 11:41:44.730 D/CCodecBufferChannel(22177): mBufferCountDebug=0 mIsUserLoad=1
+12-30 11:41:44.730 D/MBrainDateManager(22177): MBrainDataManager Constructor caller
+12-30 11:41:44.730 D/MBrainManager(22177): mMBrainSupport 0, return NULL
+12-30 11:41:44.730 D/MBrainDateManager(22177): mMBrainManager = nullptr
+12-30 11:41:44.730 D/CCodecBufferChannel(22177): new MBrainDataManager() fail
+12-30 11:41:44.730 D/MBrainDateManager(22177): MBrainDataManager Constructor clear
+12-30 11:41:44.730 D/MediaCodec(22177): [0xb4000076b9ed1480] init: CCodec 0xb400007699e82bf0, CCodecBufferChannel 0xb400007869e693a0
+12-30 11:41:44.730 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 1
+12-30 11:41:44.730 D/CCodec  (22177): allocate(c2.android.vorbis.decoder)
+12-30 11:41:44.732 I/CCodec  (22177): setting up 'default' as default (vendor) store
+12-30 11:41:44.736 D/BufferPoolAccessor2.0(22177): bufferpool2 0xb40000784a058308 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/24 (fetch/transfer)
+12-30 11:41:44.736 D/BufferPoolAccessor2.0(22177): Destruction - bufferpool2 0xb40000784a058308 cached: 0/0M, 0/0% in use; allocs: 7, 29% recycled; transfers: 24, 79% unfetched
+12-30 11:41:44.738 I/CCodec  (22177): Created component [c2.android.vorbis.decoder]
+12-30 11:41:44.738 D/CCodec  (22177): not need to create CCodecVppFeature
+12-30 11:41:44.738 D/CCodecBufferChannel(22177): [0xb400007869e693a0] setComponent: mName c2.android.vorbis.decoder#733, mPipelineWatcher 0xb400007869e69888
+12-30 11:41:44.738 D/CCodecBufferChannel(22177): PipelineWatcher debug info [c2.android.vorbis.decoder#733] enable=0
+12-30 11:41:44.738 D/CCodecConfig(22177): read media type: audio/vorbis
+12-30 11:41:44.744 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: algo.buffers.max-count.values
+12-30 11:41:44.745 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: output.subscribed-indices.values
+12-30 11:41:44.745 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-30 11:41:44.745 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-30 11:41:44.745 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-30 11:41:44.745 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-30 11:41:44.745 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-30 11:41:44.747 I/CCodecConfig(22177): query failed after returning 8 values (BAD_INDEX)
+12-30 11:41:44.747 D/CCodecConfig(22177): c2 config diff is Dict {
+12-30 11:41:44.747 D/CCodecConfig(22177):   c2::u32 coded.bitrate.value = 64000
+12-30 11:41:44.747 D/CCodecConfig(22177):   c2::u32 input.buffers.max-size.value = 32768
+12-30 11:41:44.747 D/CCodecConfig(22177):   c2::u32 input.delay.value = 0
+12-30 11:41:44.747 D/CCodecConfig(22177):   string input.media-type.value = "audio/vorbis"
+12-30 11:41:44.747 D/CCodecConfig(22177):   c2::u32 output.large-frame.max-size = 0
+12-30 11:41:44.747 D/CCodecConfig(22177):   c2::u32 output.large-frame.threshold-size = 0
+12-30 11:41:44.747 D/CCodecConfig(22177):   string output.media-type.value = "audio/raw"
+12-30 11:41:44.747 D/CCodecConfig(22177):   c2::u32 raw.channel-count.value = 1
+12-30 11:41:44.747 D/CCodecConfig(22177):   c2::u32 raw.sample-rate.value = 48000
+12-30 11:41:44.747 D/CCodecConfig(22177): }
+12-30 11:41:44.748 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 2
+12-30 11:41:44.749 D/BLASTBufferQueue(22177): [VRI[TermuxActivity]#99](f:0,a:1) acquireNextBufferLocked size=1080x2436 mFrameNumber=1 applyTransaction=true mTimestamp=7943761657780(auto) mPendingTransactions.size=0 graphicBufferId=95249489723992 transform=0
+12-30 11:41:44.749 D/MediaCodec(22177): MediaCodec::init,name:c2.android.vorbis.decoder
+12-30 11:41:44.749 D/MediaCodec(22177): name[c2.android.vorbis.decoder],don't support Video Post Processing
+12-30 11:41:44.749 D/MediaCodec(22177): querySupportVideoTrack
+12-30 11:41:44.749 D/MediaCodec(22177): support VideoTrack
+12-30 11:41:44.749 D/MediaCodec(22177): [0xb4000076b9ed1480] [c2.android.vorbis.decoder] configure
+12-30 11:41:44.750 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 3
+12-30 11:41:44.750 D/MediaCodec(22177): mdomain = 2,mTrackingVideoDataPropertyEnabled=1,mTotalFrames = 8589934592
+12-30 11:41:44.750 D/CCodec  (22177): CCodecVppFeature vpp-policy:0
+12-30 11:41:44.750 D/CCodec  (22177): configure CCodecVppFeature don't Init
+12-30 11:41:44.750 D/CCodec  (22177): [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-30 11:41:44.750 D/CCodecConfig(22177): no c2 equivalents for durationUs
+12-30 11:41:44.750 D/CCodecConfig(22177): no c2 equivalents for track-id
+12-30 11:41:44.750 D/CCodecConfig(22177): no c2 equivalents for csd-1
+12-30 11:41:44.750 D/CCodecConfig(22177): no c2 equivalents for flags
+12-30 11:41:44.751 W/Choreographer(22177): Already have a pending vsync event.  There should only be one at a time.
+12-30 11:41:44.751 D/CCodecConfig(22177): c2 config diff is   c2::u32 coded.bitrate.value = 96000
+12-30 11:41:44.751 D/CCodecConfig(22177):   c2::u32 raw.sample-rate.value = 44100
+12-30 11:41:44.752 W/Codec2Client(22177): query -- param skipped: index = 1107298332.
+12-30 11:41:44.752 D/CCodec  (22177): encoding statistics level = 0
+12-30 11:41:44.752 D/CCodec  (22177): setup formats input: AMessage(what = 0x00000000) = {
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t bitrate = 96000
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t channel-count = 1
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t max-input-size = 32768
+12-30 11:41:44.752 D/CCodec  (22177):   string mime = "audio/vorbis"
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t sample-rate = 44100
+12-30 11:41:44.752 D/CCodec  (22177): }
+12-30 11:41:44.752 D/CCodec  (22177): setup formats output: AMessage(what = 0x00000000) = {
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t buffer-batch-max-output-size = 0
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t buffer-batch-threshold-output-size = 0
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t channel-count = 1
+12-30 11:41:44.752 D/CCodec  (22177):   string mime = "audio/raw"
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t sample-rate = 44100
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t channel-mask = 1
+12-30 11:41:44.752 D/CCodec  (22177):   int32_t android._config-pcm-encoding = 2
+12-30 11:41:44.752 D/CCodec  (22177): }
+12-30 11:41:44.752 I/CCodecConfig(22177): query failed after returning 8 values (BAD_INDEX)
+12-30 11:41:44.752 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 4
+12-30 11:41:44.753 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 5
+12-30 11:41:44.753 W/Codec2Client(22177): query -- param skipped: index = 1342179345.
+12-30 11:41:44.753 W/Codec2Client(22177): query -- param skipped: index = 2415921170.
+12-30 11:41:44.756 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#733] Created input block pool with allocatorID 16 => poolID 29 - OK (0)
+12-30 11:41:44.758 I/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#733] Created output block pool with allocatorID 16 => poolID 448 - OK
+12-30 11:41:44.758 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#733] Configured output block pool ids 448 => OK
+12-30 11:41:44.759 D/CCodecBufferChannel(22177): [0xb400007869e693a0] [c2.android.vorbis.decoder#733] start: output->outputDelay 0, output->numSlots 4
+12-30 11:41:44.759 D/CCodecBuffers(22177): [c2.android.vorbis.decoder#733:1D-Output.Impl[N]] converted 0 buffers to array mode of 4
+12-30 11:41:44.764 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 6
+12-30 11:41:44.764 D/CCodecBufferChannel(22177): The csd Sample queue
+12-30 11:41:44.768 D/CCodecBufferChannel(22177): The csd Sample queue
+12-30 11:41:44.769 D/CCodecBuffers(22177): [c2.android.vorbis.decoder#733:1D-Input.Impl[N]] converted 4 buffers to array mode of 4
+12-30 11:41:44.783 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#733] input EOS
+12-30 11:41:44.785 D/MediaCodec(22177): [0xb4000076b9ed1480] [c2.android.vorbis.decoder] stop
+12-30 11:41:44.785 D/MediaCodec(22177): mdomain = 2,mTrackingVideoDataPropertyEnabled=1,mTotalFrames = 8589934592
+12-30 11:41:44.785 D/MediaCodec(22177): (0xb4000076b9ed1480)kWhatRelease case,recalaimd:0
+12-30 11:41:44.785 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 9
+12-30 11:41:44.785 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#733] MediaCodec discarded an unknown buffer
+12-30 11:41:44.785 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#733] MediaCodec discarded an unknown buffer
+12-30 11:41:44.786 D/MediaCodec(22177): [0xb4000076b9ed1480] [c2.android.vorbis.decoder] kWhatStopCompleted
+12-30 11:41:44.787 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 2
+12-30 11:41:44.787 D/MediaCodec(22177): [0xb4000076b9ed1480] [c2.android.vorbis.decoder] release
+12-30 11:41:44.787 D/MediaCodec(22177): mdomain = 2,mTrackingVideoDataPropertyEnabled=1,mTotalFrames = 8589934592
+12-30 11:41:44.787 D/MediaCodec(22177): (0xb4000076b9ed1480)kWhatRelease case,recalaimd:0
+12-30 11:41:44.787 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 10
+12-30 11:41:44.789 I/hw-BpHwBinder(22177): onLastStrongRef automatically unlinking death recipients
+12-30 11:41:44.789 D/MediaCodec(22177): [0xb4000076b9ed1480] [c2.android.vorbis.decoder] kWhatReleaseCompleted
+12-30 11:41:44.789 D/MediaCodec(22177): [0xb4000076b9ed1480] setState: 0
+12-30 11:41:44.790 D/MediaCodec(22177): ~MediaCodec(0xb4000076b9ed1480)
+12-30 11:41:44.806 D/InputMethodManager(22177): invalidateInput sessionid: 0
+12-30 11:41:44.892 D/InsetsController(22177): show(ime(), fromIme=true)
+12-30 11:41:44.905 I/ImeTracker(22177): com.termux:b988804c: onShown
+12-30 11:41:45.550 D/TextSelection(22177): onUseCache cache=null
+12-30 11:41:45.608 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.608 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.609 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.614 I/PowerHalMgrImpl(22177): hdl:23879, pid:22177 
+12-30 11:41:45.625 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.625 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.625 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.633 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.633 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.633 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.642 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.642 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.642 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.650 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.650 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.650 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.658 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.658 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.658 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.667 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.667 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.667 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.669 I/ScrollIdentify(22177): on fling
+12-30 11:41:45.669 E/SBE     (22177): this page is abnormal implementation
+12-30 11:41:45.682 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.682 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.682 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.683 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.683 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:45.683 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.097 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.097 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.097 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.117 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.117 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.117 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.133 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.133 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.133 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.142 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.142 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.142 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.150 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.150 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.150 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.159 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.159 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:46.159 I/libPerfCtl(22177): fbcNotifyBufferUX ret=-1
+12-30 11:41:47.110 D/VRI[TermuxActivity](22177): visibilityChanged oldVisibility=true newVisibility=false
+12-30 11:41:47.123 D/SoundPool(22177): native_release called
+12-30 11:41:47.123 D/SoundPool(22177): native_release end
+12-30 11:41:47.127 D/BLASTBufferQueue(22177): [VRI[TermuxActivity]#99](f:0,a:3) destructor()
+12-30 11:41:47.127 D/BufferQueueConsumer(22177): [VRI[TermuxActivity]#99(BLAST Consumer)99](id:56a100000063,api:0,p:-1,c:22177) disconnect
+12-30 11:41:47.141 W/WindowOnBackDispatcher(22177): sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@240391841 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@3e110da
+12-30 11:41:47.152 D/InsetsController(22177): hide(ime(), fromIme=true)
+12-30 11:41:47.153 I/InsetsController(22177): Insets animation onAnimationStart mShow:false, mDurationMs:650, types:ime
+12-30 11:41:47.164 I/ImeTracker(22177): com.transsion.hilauncher:46e5669a: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+12-30 11:41:47.165 I/ImeTracker(22177): com.termux:19b3ff74: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-30 11:41:47.165 I/ImeTracker(22177): com.termux:19b3ff74: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-30 11:41:47.166 I/InsetsController(22177): Insets animation onAnimationCancel
+12-30 11:41:47.166 I/InsetsController(22177): Insets animation onAnimationEnd
+12-30 11:41:49.737 D/BufferPoolAccessor2.0(22177): evictor expired: 1, evicted: 0
+12-30 11:41:50.738 D/BufferPoolAccessor2.0(22177): bufferpool2 0xb40000784a018298 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/24 (fetch/transfer)
+12-30 11:41:50.738 D/BufferPoolAccessor2.0(22177): evictor expired: 1, evicted: 1
+12-30 11:41:57.537 D/ActivityThread(22177): handleResumeActivity#3 r.window=com.android.internal.policy.PhoneWindow@17319b7a.mFinished = falsewillBeVisible = true
+12-30 11:41:57.546 D/MediaCodec(22177): CreateByType: pid -1(22177)
+12-30 11:41:57.546 D/MediaCodec(22177): CreateByType: mime audio/vorbis, encoder 0 pid -1
+12-30 11:41:57.547 D/MediaCodecList(22177): processName: com.termux , mime: audio/vorbis
+12-30 11:41:57.548 D/MediaCodecList(22177): codecHandlesFormat: no format, so no extra checks
+12-30 11:41:57.551 D/MediaCodec(22177): MediaCodec Construct(0xb4000076b9f1f810)
+12-30 11:41:57.553 D/CCodecBufferChannel(22177): mBufferCountDebug=0 mIsUserLoad=1
+12-30 11:41:57.553 D/MBrainDateManager(22177): MBrainDataManager Constructor caller
+12-30 11:41:57.553 D/MBrainManager(22177): mMBrainSupport 0, return NULL
+12-30 11:41:57.553 D/MBrainDateManager(22177): mMBrainManager = nullptr
+12-30 11:41:57.553 D/CCodecBufferChannel(22177): new MBrainDataManager() fail
+12-30 11:41:57.553 D/MBrainDateManager(22177): MBrainDataManager Constructor clear
+12-30 11:41:57.553 D/MediaCodec(22177): [0xb4000076b9f1f810] init: CCodec 0xb400007699e67990, CCodecBufferChannel 0xb400007869ea6620
+12-30 11:41:57.553 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 1
+12-30 11:41:57.554 D/CCodec  (22177): allocate(c2.android.vorbis.decoder)
+12-30 11:41:57.555 D/BufferQueueConsumer(22177): [](id:56a100000064,api:0,p:-1,c:22177) connect: controlledByApp=false
+12-30 11:41:57.555 D/BLASTBufferQueue(22177): [VRI[TermuxActivity]#100](f:0,a:0) constructor()
+12-30 11:41:57.555 D/BLASTBufferQueue(22177): [VRI[TermuxActivity]#100](f:0,a:0) update width=1080 height=2436 format=-1 mTransformHint=0
+12-30 11:41:57.556 I/CCodec  (22177): setting up 'default' as default (vendor) store
+12-30 11:41:57.564 D/BufferPoolAccessor2.0(22177): bufferpool2 0xb40000784a018298 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/24 (fetch/transfer)
+12-30 11:41:57.564 D/BufferPoolAccessor2.0(22177): Destruction - bufferpool2 0xb40000784a018298 cached: 0/0M, 0/0% in use; allocs: 7, 29% recycled; transfers: 24, 79% unfetched
+12-30 11:41:57.565 I/CCodec  (22177): Created component [c2.android.vorbis.decoder]
+12-30 11:41:57.565 D/CCodec  (22177): not need to create CCodecVppFeature
+12-30 11:41:57.565 D/CCodecBufferChannel(22177): [0xb400007869ea6620] setComponent: mName c2.android.vorbis.decoder#716, mPipelineWatcher 0xb400007869ea6b08
+12-30 11:41:57.565 D/CCodecBufferChannel(22177): PipelineWatcher debug info [c2.android.vorbis.decoder#716] enable=0
+12-30 11:41:57.567 D/CCodecConfig(22177): read media type: audio/vorbis
+12-30 11:41:57.570 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: algo.buffers.max-count.values
+12-30 11:41:57.570 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: output.subscribed-indices.values
+12-30 11:41:57.570 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-30 11:41:57.570 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-30 11:41:57.570 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-30 11:41:57.570 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-30 11:41:57.571 D/ReflectedParamUpdater(22177): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-30 11:41:57.574 D/BLASTBufferQueue(22177): [VRI[TermuxActivity]#100](f:0,a:1) acquireNextBufferLocked size=1080x2436 mFrameNumber=1 applyTransaction=true mTimestamp=7956586521089(auto) mPendingTransactions.size=0 graphicBufferId=95249489723998 transform=0
+12-30 11:41:57.575 W/Choreographer(22177): Already have a pending vsync event.  There should only be one at a time.
+12-30 11:41:57.577 I/CCodecConfig(22177): query failed after returning 8 values (BAD_INDEX)
+12-30 11:41:57.577 D/CCodecConfig(22177): c2 config diff is Dict {
+12-30 11:41:57.577 D/CCodecConfig(22177):   c2::u32 coded.bitrate.value = 64000
+12-30 11:41:57.577 D/CCodecConfig(22177):   c2::u32 input.buffers.max-size.value = 32768
+12-30 11:41:57.577 D/CCodecConfig(22177):   c2::u32 input.delay.value = 0
+12-30 11:41:57.577 D/CCodecConfig(22177):   string input.media-type.value = "audio/vorbis"
+12-30 11:41:57.577 D/CCodecConfig(22177):   c2::u32 output.large-frame.max-size = 0
+12-30 11:41:57.577 D/CCodecConfig(22177):   c2::u32 output.large-frame.threshold-size = 0
+12-30 11:41:57.577 D/CCodecConfig(22177):   string output.media-type.value = "audio/raw"
+12-30 11:41:57.577 D/CCodecConfig(22177):   c2::u32 raw.channel-count.value = 1
+12-30 11:41:57.577 D/CCodecConfig(22177):   c2::u32 raw.sample-rate.value = 48000
+12-30 11:41:57.577 D/CCodecConfig(22177): }
+12-30 11:41:57.578 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 2
+12-30 11:41:57.579 D/MediaCodec(22177): MediaCodec::init,name:c2.android.vorbis.decoder
+12-30 11:41:57.579 D/MediaCodec(22177): name[c2.android.vorbis.decoder],don't support Video Post Processing
+12-30 11:41:57.579 D/MediaCodec(22177): querySupportVideoTrack
+12-30 11:41:57.579 D/MediaCodec(22177): support VideoTrack
+12-30 11:41:57.579 D/MediaCodec(22177): [0xb4000076b9f1f810] [c2.android.vorbis.decoder] configure
+12-30 11:41:57.579 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 3
+12-30 11:41:57.579 D/MediaCodec(22177): mdomain = 2,mTrackingVideoDataPropertyEnabled=1,mTotalFrames = 4306981160
+12-30 11:41:57.580 D/CCodec  (22177): CCodecVppFeature vpp-policy:0
+12-30 11:41:57.580 D/CCodec  (22177): configure CCodecVppFeature don't Init
+12-30 11:41:57.580 D/CCodec  (22177): [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-30 11:41:57.580 D/CCodecConfig(22177): no c2 equivalents for durationUs
+12-30 11:41:57.580 D/CCodecConfig(22177): no c2 equivalents for track-id
+12-30 11:41:57.580 D/CCodecConfig(22177): no c2 equivalents for csd-1
+12-30 11:41:57.580 D/CCodecConfig(22177): no c2 equivalents for flags
+12-30 11:41:57.581 D/CCodecConfig(22177): c2 config diff is   c2::u32 coded.bitrate.value = 96000
+12-30 11:41:57.581 D/CCodecConfig(22177):   c2::u32 raw.sample-rate.value = 44100
+12-30 11:41:57.582 W/Codec2Client(22177): query -- param skipped: index = 1107298332.
+12-30 11:41:57.582 D/CCodec  (22177): encoding statistics level = 0
+12-30 11:41:57.582 D/CCodec  (22177): setup formats input: AMessage(what = 0x00000000) = {
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t bitrate = 96000
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t channel-count = 1
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t max-input-size = 32768
+12-30 11:41:57.582 D/CCodec  (22177):   string mime = "audio/vorbis"
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t sample-rate = 44100
+12-30 11:41:57.582 D/CCodec  (22177): }
+12-30 11:41:57.582 D/CCodec  (22177): setup formats output: AMessage(what = 0x00000000) = {
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t buffer-batch-max-output-size = 0
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t buffer-batch-threshold-output-size = 0
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t channel-count = 1
+12-30 11:41:57.582 D/CCodec  (22177):   string mime = "audio/raw"
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t sample-rate = 44100
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t channel-mask = 1
+12-30 11:41:57.582 D/CCodec  (22177):   int32_t android._config-pcm-encoding = 2
+12-30 11:41:57.582 D/CCodec  (22177): }
+12-30 11:41:57.583 I/CCodecConfig(22177): query failed after returning 8 values (BAD_INDEX)
+12-30 11:41:57.583 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 4
+12-30 11:41:57.584 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 5
+12-30 11:41:57.585 W/Codec2Client(22177): query -- param skipped: index = 1342179345.
+12-30 11:41:57.585 W/Codec2Client(22177): query -- param skipped: index = 2415921170.
+12-30 11:41:57.588 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#716] Created input block pool with allocatorID 16 => poolID 30 - OK (0)
+12-30 11:41:57.591 I/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#716] Created output block pool with allocatorID 16 => poolID 450 - OK
+12-30 11:41:57.591 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#716] Configured output block pool ids 450 => OK
+12-30 11:41:57.592 D/CCodecBufferChannel(22177): [0xb400007869ea6620] [c2.android.vorbis.decoder#716] start: output->outputDelay 0, output->numSlots 4
+12-30 11:41:57.592 D/CCodecBuffers(22177): [c2.android.vorbis.decoder#716:1D-Output.Impl[N]] converted 0 buffers to array mode of 4
+12-30 11:41:57.600 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 6
+12-30 11:41:57.600 D/CCodecBufferChannel(22177): The csd Sample queue
+12-30 11:41:57.606 D/CCodecBufferChannel(22177): The csd Sample queue
+12-30 11:41:57.609 D/CCodecBuffers(22177): [c2.android.vorbis.decoder#716:1D-Input.Impl[N]] converted 4 buffers to array mode of 4
+12-30 11:41:57.618 D/PipelineWatcher(22177): [0xb400007869ea6b08] pipelineFull: too many frames in pipeline (4)
+12-30 11:41:57.620 D/PipelineWatcher(22177): [0xb400007869ea6b08] pipelineFull: too many frames in pipeline (4)
+12-30 11:41:57.625 D/InputMethodManager(22177): invalidateInput sessionid: 0
+12-30 11:41:57.628 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#716] input EOS
+12-30 11:41:57.631 D/MediaCodec(22177): [0xb4000076b9f1f810] [c2.android.vorbis.decoder] stop
+12-30 11:41:57.631 D/MediaCodec(22177): mdomain = 2,mTrackingVideoDataPropertyEnabled=1,mTotalFrames = 4306981160
+12-30 11:41:57.631 D/MediaCodec(22177): (0xb4000076b9f1f810)kWhatRelease case,recalaimd:0
+12-30 11:41:57.631 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 9
+12-30 11:41:57.632 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#716] MediaCodec discarded an unknown buffer
+12-30 11:41:57.632 D/CCodecBufferChannel(22177): [c2.android.vorbis.decoder#716] MediaCodec discarded an unknown buffer
+12-30 11:41:57.633 D/MediaCodec(22177): [0xb4000076b9f1f810] [c2.android.vorbis.decoder] kWhatStopCompleted
+12-30 11:41:57.642 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 2
+12-30 11:41:57.642 D/MediaCodec(22177): [0xb4000076b9f1f810] [c2.android.vorbis.decoder] release
+12-30 11:41:57.642 D/MediaCodec(22177): mdomain = 2,mTrackingVideoDataPropertyEnabled=1,mTotalFrames = 4306981160
+12-30 11:41:57.642 D/MediaCodec(22177): (0xb4000076b9f1f810)kWhatRelease case,recalaimd:0
+12-30 11:41:57.642 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 10
+12-30 11:41:57.645 I/hw-BpHwBinder(22177): onLastStrongRef automatically unlinking death recipients
+12-30 11:41:57.645 D/MediaCodec(22177): [0xb4000076b9f1f810] [c2.android.vorbis.decoder] kWhatReleaseCompleted
+12-30 11:41:57.645 D/MediaCodec(22177): [0xb4000076b9f1f810] setState: 0
+12-30 11:41:57.650 D/MediaCodec(22177): ~MediaCodec(0xb4000076b9f1f810)
+12-30 11:41:57.703 D/InsetsController(22177): show(ime(), fromIme=true)
+12-30 11:41:57.721 I/ImeTracker(22177): com.termux:e1aebdcd: onShown
+12-30 11:41:58.754 D/TextSelection(22177): onUseCache cache=null

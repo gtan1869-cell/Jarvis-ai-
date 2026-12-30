@@ -603,6 +603,7 @@
   // voice-native-entry.js
   var require_voice_native_entry = __commonJS({
     "voice-native-entry.js"() {
+      init_dist();
       init_esm();
       var resultListener = null;
       var errorListener = null;
@@ -727,6 +728,10 @@
           }
           await removeListeners();
         }
+      };
+      var YashNativeLauncher = registerPlugin("YashAppLauncher");
+      window.YashAppLauncher = {
+        open: (app) => YashNativeLauncher.open({ app })
       };
     }
   });

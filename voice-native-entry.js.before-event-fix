@@ -1,0 +1,106 @@
+import { SpeechRecognition } from '@capgo/capacitor-speech-recognition';
+
+let resultListener = null;
+let errorListener = null;
+let silenceTimer = null;
+let latestText = "";
+let listening = false;
+let onTextCallback = null;
+let onErrorCallback = null;
+
+async function finishRecognition() {
+  if (!listening) return;
+
+  listening = false;
+  clearTimeout(silenceTimer);
+
+  try {
+    await SpeechRecognition.stop();
+  } catch (_) {}
+
+  const text = latestText.trim();
+  latestText = "";
+
+  if (text && onTextCallback) onTextCallback(text);
+}
+
+window.JarvisNativeSpeech = {
+  async start(onText, onError) {
+    try {
+      await this.stop();
+
+      onTextCallback = onText;
+      onErrorCallback = onError;
+      latestText = "";
+
+      const availability = await SpeechRecognition.available();
+      if (!availability.available) {
+        throw new Error("Device speech recognition service available nahi hai.");
+      }
+
+      const permission = await SpeechRecognition.requestPermissions();
+      if (permission.speechRecognition !== "granted") {
+        throw new Error("Microphone permission denied.");
+      }
+
+      if (resultListener) await resultListener.remove();
+      if (errorListener) await errorListener.remove();
+
+      resultListener = await SpeechRecognition.addListener(
+        "partialResults",
+        event => {
+          const transcript =
+            event.accumulatedText ||
+            event.accumulated ||
+            event.matches?.[0] ||
+            "";
+
+          if (!transcript.trim() || !listening) return;
+
+          latestText = transcript.trim();
+
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(finishRecognition, 1400);
+        }
+      );
+
+      errorListener = await SpeechRecognition.addListener(
+        "error",
+        event => {
+          listening = false;
+          clearTimeout(silenceTimer);
+          if (onErrorCallback) {
+            onErrorCallback(event.message || event.code || "Voice recognition error");
+          }
+        }
+      );
+
+      listening = true;
+
+      await SpeechRecognition.start({
+        language: "hi-IN",
+        maxResults: 1,
+        partialResults: true,
+        popup: false
+      });
+
+      return true;
+    } catch (error) {
+      listening = false;
+      if (onErrorCallback) {
+        onErrorCallback(error.message || "Microphone start nahi hua.");
+      }
+      return false;
+    }
+  },
+
+  async stop() {
+    listening = false;
+    clearTimeout(silenceTimer);
+    latestText = "";
+
+    try {
+      await SpeechRecognition.stop();
+    } catch (_) {}
+  }
+};

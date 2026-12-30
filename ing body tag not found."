@@ -1,0 +1,68 @@
+[1mdiff --git a/index.html b/index.html[m
+[1mindex 697995e..02bc2d1 100644[m
+[1m--- a/index.html[m
+[1m+++ b/index.html[m
+[36m@@ -628,6 +628,8 @@[m [msupabaseClient.auth.onAuthStateChange((event,session)=>{[m
+   showOnly("loginSection");[m
+  }[m
+ });[m
+[32m+[m[32minitialize();[m
+[32m+[m[32m</script>[m
+ <style>[m
+   #plusBtn {[m
+     position: fixed; bottom: 24px; right: 24px;[m
+[36m@@ -666,54 +668,5 @@[m [msupabaseClient.auth.onAuthStateChange((event,session)=>{[m
+   </div>[m
+ </div>[m
+ [m
+[31m-<script>[m
+[31m-const modal = document.getElementById("vgModal");[m
+[31m-document.getElementById("plusBtn").onclick = () => modal.style.display = "flex";[m
+[31m-document.getElementById("vgClose").onclick = () => modal.style.display = "none";[m
+[31m-modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };[m
+[31m-[m
+[31m-const API = "https://aapka-worker.workers.dev"; // apna worker URL yahan daalo[m
+[31m-const btn = document.getElementById("genBtn");[m
+[31m-const statusEl = document.getElementById("status");[m
+[31m-const video = document.getElementById("result");[m
+[31m-[m
+[31m-btn.onclick = async () => {[m
+[31m-  const prompt = document.getElementById("prompt").value.trim();[m
+[31m-  if (!prompt) return;[m
+[31m-[m
+[31m-  btn.disabled = true;[m
+[31m-  video.style.display = "none";[m
+[31m-  statusEl.textContent = "Video ban rahi hai...";[m
+[31m-[m
+[31m-  try {[m
+[31m-    const res = await fetch(API + "/generate", {[m
+[31m-      method: "POST",[m
+[31m-      headers: { "Content-Type": "application/json" },[m
+[31m-      body: JSON.stringify({ prompt })[m
+[31m-    });[m
+[31m-    const { job_id } = await res.json();[m
+[31m-[m
+[31m-    const timer = setInterval(async () => {[m
+[31m-      const s = await (await fetch(API + "/status/" + job_id)).json();[m
+[31m-      if (s.status === "done") {[m
+[31m-        clearInterval(timer);[m
+[31m-        video.src = s.video_url;[m
+[31m-        video.style.display = "block";[m
+[31m-        statusEl.textContent = "";[m
+[31m-        btn.disabled = false;[m
+[31m-      } else if (s.status === "failed") {[m
+[31m-        clearInterval(timer);[m
+[31m-        statusEl.textContent = "Error aaya, dobara try karo.";[m
+[31m-        btn.disabled = false;[m
+[31m-      }[m
+[31m-    }, 5000);[m
+[31m-  } catch (e) {[m
+[31m-    statusEl.textContent = "Error aaya, dobara try karo.";[m
+[31m-    btn.disabled = false;[m
+[31m-  }[m
+[31m-};[m
+[31m-</script>[m
+[31m-initialize();[m
+[31m-</script>[m
+ </body>[m
+ </html>[m
