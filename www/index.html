@@ -864,7 +864,16 @@ async function startVoice(){
  stopVoice();
 
  // Native Android speech recognition
- if(window.Capacitor?.isNativePlatform?.() && window.JarvisNativeSpeech){
+ const isNativeAndroid =
+  window.Capacitor?.getPlatform?.() === "android" ||
+  window.Capacitor?.isNativePlatform?.() === true;
+
+ if(isNativeAndroid && !window.JarvisNativeSpeech){
+  showToast("Native voice plugin load nahi hua. Browser fallback disabled.");
+  return;
+ }
+
+ if(isNativeAndroid && window.JarvisNativeSpeech){
   showToast("Listening... Sir, boliye.");
   const started = await window.JarvisNativeSpeech.start(
    transcript=>{
