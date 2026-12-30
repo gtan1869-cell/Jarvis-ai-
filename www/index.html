@@ -421,6 +421,7 @@ body:has(#inside[style*="block"]){overflow:hidden}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./voice-native.js"></script>
 <script>
 const SUPABASE_URL = "https://xggyqozabeloavhbzazj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YrOy9RecAnJEvLUbHma4dA_cjk-zmSP";
@@ -847,11 +848,32 @@ async function send(){
  }
 }
 
-function startVoice(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){showToast("Voice recognition is not supported.");return}
+async function startVoice(){
  stopVoice();
- recognition=new SpeechRecognition();
+
+ // Native Android speech recognition
+ if(window.Capacitor?.isNativePlatform?.() && window.JarvisNativeSpeech){
+  showToast("Listening... Sir, boliye.");
+  const started = await window.JarvisNativeSpeech.start(
+   transcript=>{
+    $("command").value=transcript;
+    showToast("Voice received.");
+    send();
+   },
+   error=>showToast("Voice error: "+error)
+  );
+  if(!started) showToast("Native microphone start nahi ho paya.");
+  return;
+ }
+
+ // Browser speech recognition fallback
+ const BrowserSpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!BrowserSpeechRecognition){
+  showToast("Voice recognition is not supported.");
+  return;
+ }
+
+ recognition=new BrowserSpeechRecognition();
  recognition.lang="hi-IN";
  recognition.continuous=false;
  recognition.interimResults=false;
@@ -863,11 +885,19 @@ function startVoice(){
  };
  recognition.onerror=event=>showToast("Voice error: "+event.error);
  recognition.onend=()=>{recognition=null};
- try{recognition.start()}catch(error){showToast("Microphone start nahi ho paya.")}
+ try{recognition.start()}catch(error){
+  showToast("Microphone start nahi ho paya: "+error.message);
+ }
 }
 
 function stopVoice(){
- if(recognition){recognition.stop();recognition=null}
+ if(recognition){
+  try{recognition.stop()}catch(error){}
+  recognition=null;
+ }
+ if(window.JarvisNativeSpeech){
+  window.JarvisNativeSpeech.stop();
+ }
  if("speechSynthesis" in window)speechSynthesis.cancel();
 }
 

@@ -39,6 +39,13 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
+      - name: Build native voice bundle
+        run: |
+          node node_modules/esbuild-wasm/bin/esbuild voice-native-entry.js \
+            --bundle --platform=browser --format=iife --target=es2020 \
+            --outfile=www/voice-native.js
+          test -s www/voice-native.js
+
       - name: Sync Capacitor Android
         run: npx cap sync android
 
