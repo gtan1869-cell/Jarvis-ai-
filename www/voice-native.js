@@ -731,7 +731,16 @@
       };
       var YashNativeLauncher = registerPlugin("YashAppLauncher");
       window.YashAppLauncher = {
-        open: (app) => YashNativeLauncher.open({ app })
+        open: (value) => {
+          const app = typeof value === "string" ? value : value?.app;
+          if (!app) return Promise.reject(new Error("App name missing."));
+          return YashNativeLauncher.open({ app });
+        },
+        searchYoutube: (value) => {
+          const query = typeof value === "string" ? value : value?.query;
+          if (!query) return Promise.reject(new Error("YouTube search text missing."));
+          return YashNativeLauncher.searchYoutube({ query });
+        }
       };
     }
   });

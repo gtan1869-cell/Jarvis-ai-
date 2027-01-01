@@ -968,17 +968,26 @@ async function tryYashDeviceCommand(command) {
  return false;
 }
 
+
 function tryYashAppCommand(command) {
  const t = String(command || "").toLowerCase().trim()
-  .replace(/[.!?।]/g, " ")
+  .replace(/[.!?।,]/g, " ")
   .replace(/\s+/g, " ");
 
- // YouTube search: "youtube par Arijit Singh songs chalao"
- const yt = t.match(
-  /^(?:youtube|यूट्यूब)\s+(?:par|पर)\s+(.+?)(?:\s+(?:chalao|chala do|bajao|play karo|search karo|ढूंढो|चलाओ))?$/
- );
+ if (!t) return false;
 
  const launcher = getJarvisNativePlugin("YashAppLauncher");
+
+ // YouTube search and play requests
+ let yt = t.match(
+  /(?:^|\s)(?:youtube|यूट्यूब)\s+(?:par|pe|पर|पे)\s+(.+?)(?:\s+(?:chalao|chala do|bajao|play karo|search karo|ढूंढो|चलाओ))?$/
+ );
+
+ if (!yt) {
+  yt = t.match(
+   /^(?:play|search|find|bajao|chalao)\s+(.+?)\s+(?:on youtube|youtube par|youtube pe)$/
+  );
+ }
 
  if (yt) {
   const query = yt[1].trim();
@@ -992,39 +1001,54 @@ function tryYashAppCommand(command) {
   launcher.searchYoutube({query})
    .then(() => showToast("YouTube par search kar raha hoon: " + query))
    .catch(e => showToast("YouTube error: " + (e.message || e)));
+
   return true;
  }
 
- // Remove common command words from both ends
- let name = t
-  .replace(/^(?:(?:hey|hi)\s+)?(?:(?:yash|jarvis)\s+)?(?:please\s+)?(?:open|launch|start)\s+/, "")
-  .replace(/^(?:(?:yash|jarvis)\s+)?/, "")
-  .replace(/\s+(?:kholo|khol do|open karo|chalao|खोलो|खोल दो|ओपन करो)$/, "")
-  .trim();
+ const aliases = [
+  ["whatsapp business", "whatsapp business"],
+  ["व्हाट्सएप बिजनेस", "whatsapp business"],
+  ["youtube music", "youtube music"],
+  ["यूट्यूब म्यूजिक", "youtube music"],
+  ["facebook lite", "facebook lite"],
+  ["फेसबुक लाइट", "facebook lite"],
+  ["telegram x", "telegram x"],
+  ["टेलीग्राम एक्स", "telegram x"],
+  ["whatsapp", "whatsapp"],
+  ["what's app", "whatsapp"],
+  ["whats app", "whatsapp"],
+  ["व्हाट्सएप", "whatsapp"],
+  ["वाट्सएप", "whatsapp"],
+  ["youtube", "youtube"],
+  ["यूट्यूब", "youtube"],
+  ["instagram", "instagram"],
+  ["इंस्टाग्राम", "instagram"],
+  ["chrome", "chrome"],
+  ["क्रोम", "chrome"],
+  ["facebook", "facebook"],
+  ["फेसबुक", "facebook"],
+  ["telegram", "telegram"],
+  ["टेलीग्राम", "telegram"]
+ ];
 
- const aliases = {
-  "whatsapp":"whatsapp",
-  "what's app":"whatsapp",
-  "व्हाट्सएप":"whatsapp",
-  "वाट्सएप":"whatsapp",
-  "youtube":"youtube",
-  "यूट्यूब":"youtube",
-  "instagram":"instagram",
-  "इंस्टाग्राम":"instagram",
-  "chrome":"chrome",
-  "क्रोम":"chrome",
-  "facebook":"facebook",
-  "फेसबुक":"facebook",
-  "telegram":"telegram",
-  "टेलीग्राम":"telegram",
-  "whatsapp business":"whatsapp business",
-  "youtube music":"youtube music",
-  "facebook lite":"facebook lite",
-  "telegram x":"telegram x"
- };
+ const padded = " " + t + " ";
+ const found = aliases
+  .sort((a, b) => b[0].length - a[0].length)
+  .find(([alias]) => padded.includes(" " + alias + " "));
 
- const app = aliases[name];
- if (!app) return false;
+ if (!found) return false;
+
+ const app = found[1];
+
+ // Open only when the user asks to open/start/show an app,
+ // or directly says the app name.
+ const openIntent =
+  /\b(open|launch|start|show|run|kholo|khol|kholna|khol do|chalu karo|chalao|chala do|dikhao|open karo)\b/.test(t) ||
+  /(खोलो|खोलिए|खोलना|खोल दो|खोल कर दिखाओ|चालू करो|चलाओ|ओपन करो|दिखाओ)/.test(t);
+
+ const exactAppName = aliases.some(([alias]) => t === alias);
+
+ if (!openIntent && !exactAppName) return false;
 
  if (!launcher?.open) {
   showToast("YASH App Launcher plugin load nahi hua.");

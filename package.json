@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "voice:build": "esbuild voice-native-entry.js --bundle --format=iife --platform=browser --target=es2020 --outfile=www/voice-native.js"
   },
   "keywords": [],
   "author": "",
