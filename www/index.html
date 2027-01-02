@@ -277,44 +277,100 @@ body:has(#inside[style*="block"]){overflow:hidden}
  </section>
 
 
+
+
  <!-- INSTAGRAM AI MANAGER -->
  <section id="instagramPanel" class="card">
-  <h2>INSTAGRAM AI MANAGER</h2>
-  <p class="status">● JARVIS SOCIAL INTELLIGENCE</p>
+  <h2>JARVIS INSTAGRAM AI MANAGER</h2>
+  <p class="status">● JARVIS SOCIAL INTELLIGENCE ONLINE</p>
 
   <div class="card">
-   <h3>Instagram Account</h3>
-   <p id="instagramStatus" class="panel-text">
-    Instagram connection setup required.
-   </p>
-   <button disabled>CONNECT INSTAGRAM</button>
-   <p class="status">META API INTEGRATION PENDING</p>
-  </div>
-
-  <div class="card">
-   <h3>AI TREND INTELLIGENCE</h3>
-   <p class="panel-text">Discover content ideas for your niche.</p>
-   <input id="instagramNiche"
-    placeholder="Your niche (e.g. Music, Tech, Fashion)"
-    disabled>
-   <button disabled>FIND TRENDING IDEAS</button>
-  </div>
-
-  <div class="card">
-   <h3>REELS AUTO-PILOT</h3>
+   <h3>INSTAGRAM PHONE CONTROL</h3>
    <p class="panel-text">
-    AI scripts, video creation and automatic publishing.
+    Open and control your Instagram app from JARVIS.
    </p>
-   <p class="status">PREMIUM SUBSCRIPTION REQUIRED</p>
-   <button disabled>AUTO-PILOT OFF</button>
+   <button onclick="instagramOpenApp()">OPEN INSTAGRAM</button>
+
+  <div class="card" id="instagramNativeControl">
+   <h3>ANDROID ACCESSIBILITY CONTROL</h3>
+   <p class="panel-text">
+    Enable JARVIS from Android Accessibility Settings. Instagram navigation
+    works only while Instagram is open and after you enable the service.
+   </p>
+   <button onclick="jarvisInstagramEnableAccess()">ENABLE ACCESSIBILITY</button>
+   <button class="secondary" onclick="jarvisInstagramCheckAccess()">CHECK ACCESS</button>
+   <p id="jarvisInstagramAccessStatus" class="status">ACCESS STATUS NOT CHECKED</p>
+
+   <h3>SAFE NAVIGATION</h3>
+   <p class="panel-text">Choose a navigation label to ask JARVIS to activate it in Instagram.</p>
+   <select id="jarvisInstagramNavLabel">
+    <option value="home">Home</option>
+    <option value="search">Search</option>
+    <option value="reels">Reels</option>
+    <option value="profile">Profile</option>
+    <option value="explore">Explore</option>
+    <option value="back">Back</option>
+    <option value="close">Close</option>
+    <option value="menu">Menu</option>
+   </select>
+   <button onclick="jarvisInstagramNavigate()">RUN NAVIGATION</button>
+  </div>
+
+   <p id="instagramPhoneStatus" class="status">
+    PHONE CONTROL READY
+   </p>
   </div>
 
   <div class="card">
-   <h3>REEL ANALYTICS</h3>
-   <p class="panel-text">
-    Views, reach and engagement reports will appear here
-    after Instagram integration.
+   <h3>AI CONTENT GENERATOR</h3>
+
+   <label for="instagramTopic">Content Topic</label>
+   <input id="instagramTopic"
+    placeholder="Example: Romantic song, technology, lifestyle">
+
+   <label for="instagramStyle">Content Language / Style</label>
+   <input id="instagramStyle"
+    placeholder="Hindi, Hinglish, professional, funny...">
+
+   <label for="instagramType">Content Type</label>
+   <select id="instagramType">
+    <option value="caption">Instagram Caption</option>
+    <option value="hashtags">Hashtags</option>
+    <option value="reel">Reel Script</option>
+    <option value="ideas">Content Ideas</option>
+    <option value="bio">Instagram Bio</option>
+    <option value="comment">Comment Reply Suggestions</option>
+   </select>
+
+   <button id="instagramGenerateBtn"
+    onclick="instagramGenerate()">
+    GENERATE WITH JARVIS AI
+   </button>
+
+   <p id="instagramAIStatus" class="status">
+    AI GENERATOR READY
    </p>
+
+   <div class="card">
+    <h3>AI RESULT</h3>
+    <pre id="instagramAIResult"
+     class="panel-text"
+     style="white-space:pre-wrap;overflow-wrap:anywhere">Your generated content will appear here.</pre>
+    <button class="secondary"
+     onclick="instagramCopyResult()">
+     COPY RESULT
+    </button>
+   </div>
+  </div>
+
+  <div class="card">
+   <h3>INSTAGRAM ACCOUNT MANAGEMENT</h3>
+   <p class="panel-text">
+    Personal account detected. Account insights, DMs and
+    publishing automation will require supported access
+    or user-authorized phone interaction.
+   </p>
+   <p class="status">PERSONAL ACCOUNT MODE</p>
   </div>
 
   <button class="secondary" onclick="backDashboard()">
@@ -697,6 +753,169 @@ function openPage(){
  window.setTimeout(()=>$("command").focus(), 2100);
 }
 
+
+function instagramOpenApp() {
+ const status = document.getElementById("instagramPhoneStatus");
+ const isAndroid = /Android/i.test(navigator.userAgent);
+
+ if (isAndroid && window.Capacitor?.isNativePlatform?.()) {
+  const launcher = getJarvisNativePlugin("YashAppLauncher");
+
+  if (!launcher?.open) {
+   status.textContent = "YASH App Launcher plugin load nahi hua.";
+   return;
+  }
+
+  status.textContent = "Opening Instagram through YASH App Launcher...";
+  launcher.open({app: "instagram"})
+   .then(() => {
+    status.textContent = "Instagram opened.";
+   })
+   .catch(e => {
+    status.textContent = e.message || "Instagram open nahi hua.";
+   });
+  return;
+ }
+
+ if (isAndroid) {
+  window.location.href =
+   "intent://app#Intent;scheme=instagram;package=com.instagram.android;end";
+  status.textContent = "Opening Instagram app...";
+  return;
+ }
+
+ window.open("https://www.instagram.com/", "_blank");
+ status.textContent = "Instagram website opened.";
+}
+
+async function jarvisInstagramPlugin() {
+ if (!window.Capacitor || !window.Capacitor.isNativePlatform ||
+     !window.Capacitor.isNativePlatform()) {
+  throw new Error("This control requires the JARVIS Android app.");
+ }
+ return window.Capacitor.Plugins?.YashAppLauncher || window.YashAppLauncher || window.Capacitor.registerPlugin("YashAppLauncher");
+}
+
+async function jarvisInstagramEnableAccess() {
+ const status = document.getElementById("jarvisInstagramAccessStatus");
+ try {
+  const plugin = await jarvisInstagramPlugin();
+  await plugin.openAccessibilitySettings();
+  status.textContent = "Android Accessibility Settings opened. Enable JARVIS Instagram Navigation.";
+ } catch (e) {
+  status.textContent = e.message || "Could not open Accessibility Settings.";
+ }
+}
+
+async function jarvisInstagramCheckAccess() {
+ const status = document.getElementById("jarvisInstagramAccessStatus");
+ try {
+  const plugin = await jarvisInstagramPlugin();
+  const result = await plugin.getStatus();
+  status.textContent = result.enabled
+   ? (result.connected ? "ACCESSIBILITY ENABLED AND CONNECTED" : "ENABLED — OPEN OR RESTART INSTAGRAM")
+   : "ACCESSIBILITY NOT ENABLED. Tap ENABLE ACCESSIBILITY.";
+ } catch (e) {
+  status.textContent = e.message || "Could not check access.";
+ }
+}
+
+async function jarvisInstagramNavigate() {
+ const status = document.getElementById("jarvisInstagramAccessStatus");
+ const label = document.getElementById("jarvisInstagramNavLabel").value;
+ try {
+  const plugin = await jarvisInstagramPlugin();
+  const result = await plugin.clickNavigation({label});
+  status.textContent = result.clicked
+   ? "Navigation action performed."
+   : "Label not found. Open Instagram and try again.";
+ } catch (e) {
+  status.textContent = e.message || "Navigation failed.";
+ }
+}
+
+async function instagramGenerate() {
+ const topic = document.getElementById("instagramTopic").value.trim();
+ const style = document.getElementById("instagramStyle").value.trim();
+ const type = document.getElementById("instagramType").value;
+ const status = document.getElementById("instagramAIStatus");
+ const output = document.getElementById("instagramAIResult");
+ const button = document.getElementById("instagramGenerateBtn");
+
+ if (!topic) {
+  status.textContent = "Please enter a content topic.";
+  return;
+ }
+
+ if (typeof API_URL === "undefined") {
+  status.textContent = "JARVIS API configuration unavailable.";
+  return;
+ }
+
+ const tasks = {
+  caption: "Write an engaging Instagram caption",
+  hashtags: "Create relevant Instagram hashtags",
+  reel: "Write a short engaging Instagram Reel script",
+  ideas: "Suggest 10 original Instagram content ideas",
+  bio: "Write an attractive Instagram profile bio",
+  comment: "Create natural and engaging comment reply suggestions"
+ };
+
+ const command =
+  "Act as JARVIS Instagram AI Manager. " +
+  tasks[type] + " for this topic: " + topic +
+  ". Language and style: " + (style || "natural Hinglish") +
+  ". Make the result practical and ready to use. " +
+  "Do not claim to have published anything or accessed Instagram data.";
+
+ button.disabled = true;
+ status.textContent = "JARVIS AI IS GENERATING...";
+ output.textContent = "Please wait...";
+
+ try {
+  const response = await fetch(API_URL, {
+   method: "POST",
+   headers: {"Content-Type":"application/json"},
+   body: JSON.stringify({
+    command: command,
+    history: []
+   })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+   throw new Error(data.error || "AI request failed.");
+  }
+
+  output.textContent = data.response || "Empty AI response.";
+  status.textContent = "GENERATION COMPLETE";
+ } catch(e) {
+  output.textContent = "Generation failed: " + (e.message || e);
+  status.textContent = "AI CONNECTION ERROR";
+ } finally {
+  button.disabled = false;
+ }
+}
+
+async function instagramCopyResult() {
+ const output = document.getElementById("instagramAIResult");
+ const value = output?.textContent || "";
+
+ if (!value || value === "Your generated content will appear here.") {
+  showToast("Pehle AI content generate karein.");
+  return;
+ }
+
+ try {
+  await navigator.clipboard.writeText(value);
+  showToast("Instagram content copied.");
+ } catch(e) {
+  showToast("Clipboard permission unavailable.");
+ }
+}
+
+
 async function showAdmin(){
  if(!currentUser || currentRole !== "admin" ||
     currentUser.email.toLowerCase() !== ADMIN_EMAIL){
@@ -878,7 +1097,22 @@ async function send(){
 
 function getJarvisNativePlugin(name) {
  const cap = window.Capacitor;
- return cap?.Plugins?.[name] || window[name] || null;
+
+ if (!cap) return null;
+
+ if (cap.Plugins?.[name]) {
+  return cap.Plugins[name];
+ }
+
+ if (window[name]) {
+  return window[name];
+ }
+
+ if (typeof cap.registerPlugin === "function") {
+  return cap.registerPlugin(name);
+ }
+
+ return null;
 }
 
 async function tryYashDeviceCommand(command) {
@@ -977,6 +1211,35 @@ function tryYashAppCommand(command) {
  if (!t) return false;
 
  const launcher = getJarvisNativePlugin("YashAppLauncher");
+
+ // Instagram navigation voice commands.
+ const instagramNavigation = [
+  [/(?:^|\s)(?:instagram\s+)?(?:home|ghar|घर|होम)(?:\s|$)/, "home"],
+  [/(?:^|\s)(?:instagram\s+)?(?:search|खोजो|ढूंढो)(?:\s|$)/, "search"],
+  [/(?:^|\s)(?:instagram\s+)?reels?(?:\s|$)/, "reels"],
+  [/(?:^|\s)(?:instagram\s+)?(?:profile|प्रोफाइल)(?:\s|$)/, "profile"],
+  [/(?:^|\s)(?:instagram\s+)?explore(?:\s|$)/, "explore"],
+  [/(?:^|\s)(?:instagram\s+)?(?:back|पीछे)(?:\s|$)/, "back"],
+  [/(?:^|\s)(?:instagram\s+)?(?:close|बंद)(?:\s|$)/, "close"],
+  [/(?:^|\s)(?:instagram\s+)?menu(?:\s|$)/, "menu"]
+ ];
+
+ const nav = instagramNavigation.find(([pattern]) => pattern.test(t));
+
+ if (nav) {
+   if (!launcher?.clickNavigation) {
+    showToast("YASH Instagram control plugin load nahi hua.");
+    return true;
+   }
+   launcher.clickNavigation({label: nav[1]})
+    .then(result => showToast(
+     result.clicked ? "Instagram navigation complete." :
+     "Navigation label nahi mila. Instagram screen check karein."
+    ))
+    .catch(e => showToast("Instagram error: " + (e.message || e)));
+   return true;
+ }
+
 
  // YouTube search and play requests
  let yt = t.match(

@@ -1,7 +1,9 @@
 package com.jarvis.assistant;
 
 import android.os.Bundle;
+
 import androidx.activity.EdgeToEdge;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -12,7 +14,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(JarvisTTSPlugin.class);
         registerPlugin(YashAppLauncherPlugin.class);
         registerPlugin(JarvisDeviceControlPlugin.class);
-  super.onCreate(savedInstanceState);
+        registerPlugin(JarvisInstagramControlPlugin.class);
+
+        super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
 }
